@@ -31,6 +31,7 @@ index.html   → la aplicación completa (HTML, CSS y JavaScript)
 logos/       → logotipo e icono de XPorte
 ```
 
+
 ## Modelo de datos
 
 Entidades: USUARIO, DEPORTE, QUEDADA, MENSAJERÍA y PUNTUACIÓN.
