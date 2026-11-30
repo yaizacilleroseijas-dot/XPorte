@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XPorte</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%20120%22%20width%3D%22120%22%20height%3D%22120%22%3E%20%3Crect%20width%3D%22120%22%20height%3D%22120%22%20rx%3D%2228%22%20fill%3D%22%230b3f70%22/%3E%20%3Cg%20transform%3D%22translate%2824.5%2C23%29%20scale%281.25%29%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-width%3D%2212%22%3E%20%3Cline%20x1%3D%2247%22%20y1%3D%2259%22%20x2%3D%2217%22%20y2%3D%2224%22%20stroke%3D%22%23ffffff%22/%3E%20%3Ccircle%20cx%3D%228%22%20cy%3D%2210%22%20r%3D%228.16%22%20fill%3D%22%23ffffff%22%20stroke%3D%22none%22/%3E%20%3Cline%20x1%3D%2211%22%20y1%3D%2259%22%20x2%3D%2241%22%20y2%3D%2224%22%20stroke%3D%22%23ffb627%22/%3E%20%3Ccircle%20cx%3D%2250%22%20cy%3D%2210%22%20r%3D%228.16%22%20fill%3D%22%23ffb627%22%20stroke%3D%22none%22/%3E%20%3C/g%3E%20%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Plan: marino del diagrama E-R como color de marca, ámbar para todo lo que es XP.
+     Layout: un teléfono centrado; pantallas apiladas con barra de pestañas inferior. */
+  --navy:#0b3f70;
+  --navy-deep:#072a4b;
+  --xp:#ffb627;
+  --bg:#eef2f7;
+  --surface:#ffffff;
+  --ink:#10202f;
+  --muted:#5a6b7e;
+  --line:#d8e0ea;
+  --ok:#1d8f62;
+  --warn:#b7791f;
+  --danger:#c23b35;
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"Barlow","Segoe UI",Roboto,Arial,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:#06213b;font-family:var(--body);color:var(--ink);display:flex;justify-content:center;align-items:center;font-size:15px;line-height:1.4}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--xp);outline-offset:2px}
+
+.phone{width:100%;max-width:420px;height:100%;background:var(--bg);position:relative;overflow:hidden;display:flex;flex-direction:column}
+@media (min-width:500px) and (min-height:640px){
+  .phone{height:min(880px,calc(100% - 48px));border-radius:36px;box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 10px #0d1b29,0 0 0 11px #2a3a4c}
+}
+.screen{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.pad{padding:0 18px}
+
+/* Barra de pestañas */
+.tabbar{display:flex;background:var(--surface);border-top:1px solid var(--line);padding:6px 6px 10px}
+.tabbar button{flex:1;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;color:var(--muted);font-weight:600;font-size:12px;border-radius:12px}
+.tabbar button svg{width:24px;height:24px}
+.tabbar button[aria-current="page"]{color:var(--navy)}
+.tabbar button[aria-current="page"] svg{stroke:var(--navy)}
+
+/* Cabeceras */
+.topbar{background:var(--navy);color:#fff;padding:20px 18px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.topbar h1{font-family:var(--display);font-size:30px;margin:0;letter-spacing:.3px;line-height:1;text-wrap:balance}
+.topbar .sub{color:#b9cde3;font-size:13px;margin-top:4px}
+.wordmark{font-family:var(--display);font-weight:800;font-size:28px;letter-spacing:.5px;line-height:1}
+.wordmark .xp{background:var(--xp);color:var(--navy-deep);padding:0 4px;border-radius:5px;margin-right:1px}
+
+/* Botones */
+.btn{border:0;border-radius:14px;padding:13px 16px;font-weight:700;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%}
+.btn-primary{background:var(--navy);color:#fff}
+.btn-primary:hover{background:var(--navy-deep)}
+.btn-xp{background:var(--xp);color:var(--navy-deep)}
+.btn-ghost{background:transparent;color:var(--navy);border:1.5px solid var(--line)}
+.btn-danger{background:#fbe9e8;color:var(--danger)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn-sm{width:auto;padding:9px 14px;font-size:14px;border-radius:12px}
+.link{background:none;border:0;color:var(--navy);font-weight:700;text-decoration:underline;padding:4px}
+
+/* Secciones */
+.section{display:flex;flex-direction:column;gap:10px;margin-top:22px}
+.section-h{display:flex;justify-content:space-between;align-items:baseline}
+.section-h h2{font-family:var(--display);font-size:21px;margin:0;letter-spacing:.2px}
+.section-h .link{font-size:14px;text-decoration:none}
+.empty{background:var(--surface);border:1.5px dashed var(--line);border-radius:16px;padding:18px;color:var(--muted);text-align:center;font-size:14px}
+
+/* Tarjeta XP */
+.xpcard{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-deep) 100%);color:#fff;border-radius:20px;padding:18px;margin-top:-6px;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 24px rgba(7,42,75,.25)}
+.xprow{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.xpnum{font-family:var(--display);font-size:46px;font-weight:800;line-height:.9;color:var(--xp);font-variant-numeric:tabular-nums}
+.xpnum small{font-size:20px;margin-left:4px;color:#fff}
+.lvl-badge{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:5px 11px;font-size:13px;font-weight:600;white-space:nowrap}
+.bar{height:9px;background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden}
+.bar > span{display:block;height:100%;background:var(--xp);border-radius:99px;transition:width .6s ease}
+.xpnote{font-size:13px;color:#c9d8ea}
+
+/* Tarjeta de quedada */
+.qcard{display:flex;gap:12px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--sport);border-radius:16px;padding:12px;transition:transform .12s ease, box-shadow .12s ease}
+.qcard:hover{box-shadow:0 6px 16px rgba(16,32,47,.08);transform:translateY(-1px)}
+.qdate{flex:0 0 52px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg);border-radius:12px;padding:6px 0;font-variant-numeric:tabular-nums}
+.qdate .dow{font-size:11px;text-transform:uppercase;color:var(--muted);font-weight:700}
+.qdate .dnum{font-family:var(--display);font-size:26px;font-weight:800;line-height:1}
+.qdate .mon{font-size:11px;text-transform:uppercase;color:var(--muted);font-weight:700}
+.qbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.sport{font-family:var(--display);font-weight:700;font-size:18px;color:var(--ink);letter-spacing:.2px}
+.qdesc{font-size:14px;color:var(--ink);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.qmeta{font-size:13px;color:var(--muted)}
+.qfoot{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:2px;flex-wrap:wrap}
+.plazas{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+
+.pill{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.pill-abierta{background:#e2f4ec;color:var(--ok)}
+.pill-completa{background:#fdf1dc;color:var(--warn)}
+.pill-finalizada{background:#e6ebf2;color:var(--muted)}
+.pill-cancelada,.pill-no-realizada{background:#fbe9e8;color:var(--danger)}
+.tabbar button{position:relative}
+.tbadge{position:absolute;top:2px;left:calc(50% + 6px);background:var(--danger);color:#fff;font-size:11px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 5px}
+.nbadge{background:var(--ok);color:#fff;font-size:12px;font-weight:700;min-width:20px;height:20px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
+.minnote{border-radius:12px;padding:10px 12px;font-size:13.5px}
+.minnote.ok{background:#e2f4ec;color:#145f43}
+.minnote.warn{background:#fbe9e8;color:#8f2722}
+.screen.noscroll{overflow:hidden}
+.chatlist{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.chatitem{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 14px}
+.chatitem:last-child{border-bottom:0}
+.chatitem:hover{background:var(--bg)}
+.chatav{border-radius:14px;color:#fff;font-family:var(--display);font-weight:800;font-size:17px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;letter-spacing:.5px}
+.chatbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.chattop{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.chattop b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chattime{font-size:12px;color:var(--muted);flex:0 0 auto}
+.chattime.new{color:var(--ok);font-weight:700}
+.chatlast{font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chatlast.new{color:var(--ink);font-weight:600}
+.chatsub{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.chatview{display:flex;flex-direction:column;height:100%;background:#e7edf4}
+.chathead{background:var(--navy);color:#fff;display:flex;align-items:center;gap:10px;padding:12px 12px}
+.chathead .x-btn{background:rgba(255,255,255,.12);color:#fff}
+.chinfo{flex:1;min-width:0;display:flex;flex-direction:column}
+.chinfo b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chinfo span{font-size:12px;color:#b9cde3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msgs{flex:1;overflow-y:auto;padding:12px 12px 6px;display:flex;flex-direction:column;gap:4px}
+.daysep{text-align:center;margin:10px 0 6px}
+.daysep span{background:rgba(255,255,255,.8);color:var(--muted);font-size:12px;font-weight:600;padding:4px 10px;border-radius:8px}
+.sysmsg{align-self:center;text-align:center;font-size:12.5px;color:var(--muted);background:rgba(255,255,255,.55);padding:5px 10px;border-radius:10px;max-width:85%;margin:2px 0}
+.sysmsg.typing{font-style:italic;background:none}
+.msg{display:flex;gap:6px;align-items:flex-end;max-width:84%;margin-top:6px}
+.msg.cont{margin-top:0}
+.msg.mine{align-self:flex-end;flex-direction:row-reverse}
+.avsp{width:30px;flex:0 0 30px}
+.bubble{background:var(--surface);border-radius:16px 16px 16px 4px;padding:7px 10px 5px;font-size:14.5px;line-height:1.35;box-shadow:0 1px 1px rgba(16,32,47,.08);overflow-wrap:anywhere}
+.msg.mine .bubble{background:var(--navy);color:#fff;border-radius:16px 16px 4px 16px}
+.who{display:block;font-size:12.5px;font-weight:700;margin-bottom:1px}
+.mt{display:inline-block;font-size:11px;color:var(--muted);margin-left:8px;float:right;margin-top:4px}
+.msg.mine .mt{color:#b9cde3}
+.chatinput{display:flex;gap:8px;padding:10px 12px 14px;background:var(--surface);border-top:1px solid var(--line)}
+.chatinput .input{flex:1;border-radius:22px;padding:10px 14px}
+.chatinput .btn{border-radius:50%;width:44px;height:44px;padding:0}
+.pill-rol{background:#e3ecf7;color:var(--navy)}
+.lvl{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.lvl::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:5px;vertical-align:1px;background:currentColor}
+.lvl-0{color:var(--ok)} .lvl-1{color:var(--warn)} .lvl-2{color:var(--danger)}
+
+/* Deportes en la app */
+.deptable{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:6px 14px}
+.deprow{display:grid;grid-template-columns:1fr 64px 64px;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.deprow:last-child{border-bottom:0}
+.deprow.head{font-size:11px;text-transform:uppercase;color:var(--muted);font-weight:700;letter-spacing:.4px}
+.deprow .n{text-align:right;font-weight:600}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;vertical-align:0}
+
+/* Formularios */
+.form{display:flex;flex-direction:column;gap:14px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label,.field .lbl{font-size:13px;font-weight:700;color:var(--ink)}
+.field .hint{font-size:12px;color:var(--muted)}
+.input{border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:11px 12px;width:100%;font-size:15px}
+.input:focus{border-color:var(--navy);outline:none;box-shadow:0 0 0 3px rgba(11,63,112,.15)}
+textarea.input{resize:vertical;min-height:72px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.err{color:var(--danger);font-size:12.5px;font-weight:600;margin:0;min-height:0}
+.err:empty{display:none}
+.input.bad{border-color:var(--danger)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip span{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 12px;font-size:14px;font-weight:600;cursor:pointer;user-select:none}
+.chip input:checked + span{background:var(--navy);border-color:var(--navy);color:#fff}
+.chip input:focus-visible + span{outline:3px solid var(--xp);outline-offset:2px}
+.addsport{display:flex;gap:8px;margin-top:4px}
+.addsport .input{flex:1;min-width:0}
+.matlist{display:flex;flex-direction:column;gap:6px}
+.matrow-v{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--bg);border-radius:12px;padding:10px 12px}
+.matrow-v b{display:block;font-size:14px}
+.matrow-v span:not(.pill){font-size:12.5px;color:var(--muted)}
+.matedit{display:flex;flex-direction:column;gap:8px}
+.matedit:empty::before{content:"Sin material. Añade lo que haga falta o déjalo vacío.";font-size:13px;color:var(--muted)}
+.matrow{border:1.5px solid var(--line);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.matrow-top{display:flex;gap:6px;align-items:center}
+.matrow-bot{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center}
+.matrow .input{padding:8px 10px;font-size:14px}
+.presta{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--muted)}
+.presta .input{width:64px}
+.presta .input:disabled{opacity:.4}
+.matpick{border:0;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.matpick legend{font-weight:700;font-size:14px;margin-bottom:6px;padding:0}
+.matpick legend span{font-weight:500;color:var(--muted);font-size:13px}
+.matpick label{position:relative}
+.matpick input{position:absolute;opacity:0;pointer-events:none}
+.matpick label span{display:block;text-align:center;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 6px;font-weight:600;font-size:14px;cursor:pointer}
+.matpick input:checked + span{background:var(--navy);border-color:var(--navy);color:#fff}
+.matpick input:focus-visible + span{outline:3px solid var(--xp);outline-offset:2px}
+.photo-pick{display:flex;align-items:center;gap:12px}
+.photo-pick input{display:none}
+
+/* Registro */
+.hero{background:var(--navy);color:#fff;padding:34px 22px 30px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;border:26px solid rgba(255,182,39,.18)}
+.hero .wordmark{font-size:44px}
+.logo{display:block;width:auto;max-width:100%}
+.logo-hero{height:56px;position:relative;z-index:1}
+.logo-top{height:26px}
+.hero p{margin:10px 0 0;color:#c9d8ea;font-size:15px;max-width:30ch;position:relative}
+.hero .steps{display:flex;gap:6px;margin-top:16px;flex-wrap:wrap;position:relative}
+.hero .steps span{font-size:12px;font-weight:600;background:rgba(255,255,255,.1);border-radius:999px;padding:5px 10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px}
+.reg-card{margin:-14px 14px 0;position:relative;z-index:1}
+.reg-card h2{font-family:var(--display);font-size:24px;margin:0 0 4px}
+.reg-card > p{margin:0 0 16px;color:var(--muted);font-size:14px}
+.alt{display:flex;flex-direction:column;gap:10px;margin:16px 14px 28px;text-align:center}
+.divider{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+
+/* Avatar */
+.av{border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:700;color:#fff;flex:0 0 auto;overflow:hidden;font-family:var(--display);letter-spacing:.5px}
+.av img{width:100%;height:100%;object-fit:cover}
+.avstack{display:flex}
+.avstack .av{border:2px solid var(--surface);margin-left:-8px}
+.avstack .av:first-child{margin-left:0}
+
+/* Filtros */
+.seg{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;background:none;padding:9px 4px;border-radius:10px;font-weight:700;font-size:14px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--navy);color:#fff}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.filters select{border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:9px 10px;font-size:14px;font-weight:600}
+.count{font-size:13px;color:var(--muted)}
+
+/* Perfil */
+.profile-head{background:var(--navy);color:#fff;padding:22px 18px 46px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+.profile-head .name{font-family:var(--display);font-size:28px;font-weight:700;line-height:1.05;margin-top:6px}
+.profile-head .meta{color:#c9d8ea;font-size:14px}
+.av-edit{position:relative;cursor:pointer;border-radius:50%}
+.av-edit input{display:none}
+.av-edit .cam{position:absolute;right:-2px;bottom:-2px;background:var(--xp);color:var(--navy-deep);width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:3px solid var(--navy)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:-30px 18px 0;position:relative}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center}
+.stat b{display:block;font-family:var(--display);font-size:26px;line-height:1;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--muted);font-weight:600}
+.stat.xp b{color:#c27f00}
+.datalist{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:4px 14px}
+.datalist div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.datalist div:last-child{border-bottom:0}
+.datalist dt{color:var(--muted);margin:0}
+.datalist dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anywhere}
+.hist{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:4px 14px}
+.hrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.hrow:last-child{border-bottom:0}
+.hrow .t{flex:1;min-width:0}
+.hrow .t b{display:block;font-size:14px}
+.hrow .t span{font-size:12.5px;color:var(--muted)}
+.hrow .x{font-family:var(--display);font-weight:800;font-size:20px;color:#c27f00;font-variant-numeric:tabular-nums}
+
+/* Hoja inferior (detalle / crear) */
+.sheet-wrap{position:absolute;inset:0;background:rgba(6,25,45,.55);display:flex;align-items:flex-end;z-index:20;animation:fade .18s ease}
+.sheet{background:var(--surface);width:100%;max-height:92%;overflow-y:auto;border-radius:24px 24px 0 0;animation:up .22s ease}
+.sheet-grip{width:44px;height:5px;background:var(--line);border-radius:99px;margin:10px auto 0}
+.sheet-head{padding:12px 18px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.sheet-head h3{font-family:var(--display);font-size:26px;margin:0;line-height:1.05}
+.x-btn{background:var(--bg);border:0;width:36px;height:36px;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;justify-content:center}
+.sheet-body{padding:16px 18px 22px;display:flex;flex-direction:column;gap:16px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fact{background:var(--bg);border-radius:12px;padding:10px 12px}
+.fact span{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);font-weight:700}
+.fact b{font-size:15px}
+.person{display:flex;align-items:center;gap:10px}
+.person b{display:block}
+.person span{font-size:13px;color:var(--muted)}
+.plist{display:flex;flex-direction:column;gap:8px}
+.xpinfo{background:#fff6e3;border:1px solid #f6dca3;border-radius:12px;padding:10px 12px;font-size:13.5px;color:#6b4a00}
+.confirm{background:var(--bg);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.confirm p{margin:0;font-size:14px}
+.actions{display:flex;flex-direction:column;gap:8px}
+.sbar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:6px}
+.sbar span{display:block;height:100%;background:var(--navy)}
+
+.toast{position:absolute;left:50%;bottom:86px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 16px;border-radius:14px;font-weight:600;font-size:14px;z-index:40;box-shadow:0 10px 24px rgba(0,0,0,.25);max-width:88%;text-align:center;animation:up .2s ease}
+.toast.xp{background:var(--xp);color:var(--navy-deep)}
+
+.foot-space{height:24px}
+
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes up{from{transform:translate(var(--tx,0),24px);opacity:.4}to{transform:translate(var(--tx,0),0);opacity:1}}
+.toast{--tx:-50%}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+  <main class="screen" id="screen" aria-live="polite"></main>
+  <nav class="tabbar" id="tabbar" aria-label="Navegación principal">
+    <button data-action="go" data-route="inicio" id="tab-inicio">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</button>
+    <button data-action="go" data-route="quedadas" id="tab-quedadas">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><circle cx="12" cy="15.5" r="2"/></svg>Quedadas</button>
+    <button data-action="go" data-route="chats" id="tab-chats">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14.5h4"/></svg>Chats<span class="tbadge" id="badge-chats" hidden></span></button>
+    <button data-action="go" data-route="perfil" id="tab-perfil">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Perfil</button>
+  </nav>
+  <div id="overlay"></div>
+</div>
+
+<script>
+/* ============ Constantes del modelo ============ */
+const XP_PARTICIPA = 50;
+const XP_ORGANIZA = 80;
+const NIVELES = ['Principiante','Intermedio','Avanzado'];
+const CIUDADES = ['A Coruña','Arteixo','Culleredo','Oleiros','Ferrol','Santiago de Compostela','Lugo','Vigo'];
+const ZONAS = ['Paseo Marítimo','Riazor','Orzán','Santa Margarita','Campus de Elviña','Monte San Pedro','Torre de Hércules','Los Rosales','Matogrande','Bastiagueiro'];
+const DEPORTES_BASE = [
+  {id_deporte:1, nombre:'Running',     color:'#e4572e'},
+  {id_deporte:2, nombre:'Pádel',       color:'#2a9d8f'},
+  {id_deporte:3, nombre:'Fútbol 7',    color:'#3a7d44'},
+  {id_deporte:4, nombre:'Baloncesto',  color:'#d17a22'},
+  {id_deporte:5, nombre:'Surf',        color:'#1d7fb8'},
+  {id_deporte:6, nombre:'Ciclismo',    color:'#8e4cc4'},
+  {id_deporte:7, nombre:'Vóley playa', color:'#c9a227'},
+  {id_deporte:8, nombre:'Escalada',    color:'#7a5c43'},
+  {id_deporte:9, nombre:'Natación',    color:'#2c8fd6'},
+  {id_deporte:10,nombre:'Senderismo',  color:'#5c8a3a'},
+  {id_deporte:11,nombre:'Tenis',       color:'#9bb51f'},
+  {id_deporte:12,nombre:'Balonmano',   color:'#b8336a'},
+  {id_deporte:13,nombre:'Hockey patines', color:'#0f7c7c'},
+  {id_deporte:14,nombre:'Remo',        color:'#3b5ba5'},
+  {id_deporte:15,nombre:'Piragüismo',  color:'#e07a5f'},
+  {id_deporte:16,nombre:'Yoga',        color:'#a05fb3'},
+  {id_deporte:17,nombre:'Entrenamiento funcional', color:'#d64933'},
+  {id_deporte:18,nombre:'Bádminton',   color:'#4f9d69'},
+  {id_deporte:19,nombre:'Triatlón',    color:'#2b6f9e'},
+  {id_deporte:20,nombre:'Skate',       color:'#6d6875'}
+];
+const RANGOS = [{n:'Novato',min:0},{n:'Activo',min:300},{n:'Deportista',min:700},{n:'Atleta',min:1200},{n:'Élite',min:2000}];
+const AV_COLORS = ['#0b3f70','#e4572e','#2a9d8f','#8e4cc4','#d17a22','#1d7fb8','#3a7d44','#c23b35'];
+const STORE_KEY = 'xporte-prototipo-v5';
+const MIN_PERSONAS = 2; // incluido quien organiza
+/* Material por defecto según deporte. modo 'org' = lo pone el organizador; 'cada' = cada participante trae el suyo (presta = unidades que presta el organizador) */
+const MATERIAL_DEF = {
+  'Pádel':[{nombre:'Pista reservada',modo:'org'},{nombre:'Pelotas',modo:'org'},{nombre:'Pala',modo:'cada',presta:1}],
+  'Tenis':[{nombre:'Pista reservada',modo:'org'},{nombre:'Pelotas',modo:'org'},{nombre:'Raqueta',modo:'cada',presta:0}],
+  'Bádminton':[{nombre:'Pista reservada',modo:'org'},{nombre:'Volantes',modo:'org'},{nombre:'Raqueta',modo:'cada',presta:1}],
+  'Surf':[{nombre:'Tabla',modo:'cada',presta:2},{nombre:'Neopreno',modo:'cada',presta:1}],
+  'Ciclismo':[{nombre:'Bicicleta',modo:'cada',presta:0},{nombre:'Casco',modo:'cada',presta:0}],
+  'Escalada':[{nombre:'Pies de gato',modo:'cada',presta:3},{nombre:'Magnesio',modo:'org'}],
+  'Fútbol 7':[{nombre:'Campo reservado',modo:'org'},{nombre:'Balón',modo:'org'},{nombre:'Petos',modo:'org'}],
+  'Baloncesto':[{nombre:'Balón',modo:'org'}],
+  'Balonmano':[{nombre:'Pista reservada',modo:'org'},{nombre:'Balón',modo:'org'}],
+  'Vóley playa':[{nombre:'Red',modo:'org'},{nombre:'Balón',modo:'org'}],
+  'Hockey patines':[{nombre:'Pista reservada',modo:'org'},{nombre:'Patines',modo:'cada',presta:0},{nombre:'Stick',modo:'cada',presta:2}],
+  'Piragüismo':[{nombre:'Kayak y pala',modo:'cada',presta:4},{nombre:'Chaleco salvavidas',modo:'cada',presta:4}],
+  'Remo':[{nombre:'Embarcación',modo:'org'}],
+  'Yoga':[{nombre:'Esterilla',modo:'cada',presta:0}],
+  'Entrenamiento funcional':[{nombre:'Kettlebells y cuerdas',modo:'org'}],
+  'Natación':[{nombre:'Gorro y gafas',modo:'cada',presta:0}],
+  'Skate':[{nombre:'Monopatín',modo:'cada',presta:0},{nombre:'Casco',modo:'cada',presta:1}],
+  'Triatlón':[{nombre:'Bicicleta',modo:'cada',presta:0},{nombre:'Neopreno',modo:'cada',presta:0}]
+};
+const materialDe = nombreDep => (MATERIAL_DEF[nombreDep] || []).map((m,i) => ({id:i+1, nombre:m.nombre, modo:m.modo, presta:m.presta||0}));
+const DEP_COLORS = ['#e4572e','#2a9d8f','#8e4cc4','#d17a22','#1d7fb8','#3a7d44','#b8336a','#0f7c7c','#c9a227','#3b5ba5'];
+
+/* ============ Utilidades ============ */
+const HOY = new Date(); HOY.setHours(0,0,0,0);
+const pad2 = n => String(n).padStart(2,'0');
+const ymd = d => d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+const diaRel = n => { const d = new Date(HOY); d.setDate(d.getDate()+n); return ymd(d); };
+const parseYmd = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y,m-1,d); };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const letraDNI = num => 'TRWAGMYFPDXBNJZSQVHLCKE'[num % 23];
+const dni = num => String(num).padStart(8,'0') + letraDNI(num);
+const fDow = s => parseYmd(s).toLocaleDateString('es-ES',{weekday:'short'}).replace('.','');
+const fMon = s => parseYmd(s).toLocaleDateString('es-ES',{month:'short'}).replace('.','');
+const fLarga = s => { const t = parseYmd(s).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}); return t.charAt(0).toUpperCase()+t.slice(1); };
+const fCorta = s => parseYmd(s).toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'}).replace('.','');
+const edad = s => { const b = parseYmd(s); let a = HOY.getFullYear()-b.getFullYear(); const m = HOY.getMonth()-b.getMonth(); if (m<0 || (m===0 && HOY.getDate()<b.getDate())) a--; return a; };
+const dep = id => db.deportes.find(d => d.id_deporte === Number(id));
+const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const deportesOrd = () => db.deportes.slice().sort((a,b) => a.nombre.localeCompare(b.nombre,'es',{sensitivity:'base'}));
+function validarNombreDeporte(txt){
+  const nombre = String(txt || '').trim().replace(/\s+/g,' ');
+  if (nombre.length < 3) return {error:'Escribe el nombre del deporte (mínimo 3 letras).'};
+  if (nombre.length > 30) return {error:'El nombre puede tener como máximo 30 caracteres.'};
+  if (!/^[\p{L}0-9 '\-]+$/u.test(nombre)) return {error:'Usa solo letras, números, espacios y guiones.'};
+  return {nombre: nombre.charAt(0).toUpperCase() + nombre.slice(1)};
+}
+function anadirDeporte(txt){
+  const v = validarNombreDeporte(txt); if (v.error) return v;
+  const ya = db.deportes.find(d => norm(d.nombre) === norm(v.nombre));
+  if (ya) return {dep:ya, nuevo:false};
+  const id = Math.max(...db.deportes.map(d => d.id_deporte)) + 1;
+  const d = {id_deporte:id, nombre:v.nombre, color:DEP_COLORS[id % DEP_COLORS.length], creado_por:db.sesion || null};
+  db.deportes.push(d); save();
+  return {dep:d, nuevo:true};
+}
+const chip = (d, checked, attr) => `<label class="chip"><input type="checkbox" ${attr} value="${d.id_deporte}" ${checked?'checked':''}><span><i class="dot" style="background:${d.color};margin:0"></i>${esc(d.nombre)}</span></label>`;
+const chipsReg = checked => deportesOrd().map(d => chip(d, checked.includes(d.id_deporte), 'name="deportes"')).join('');
+const addSport = ctx => `<div class="addsport"><input class="input" id="${ctx}-nuevo-dep" maxlength="30" placeholder="¿No está tu deporte? Escríbelo aquí" aria-label="Nombre del deporte nuevo" data-add="${ctx}"><button type="button" class="btn btn-ghost btn-sm" data-action="add-dep" data-ctx="${ctx}">Añadir</button></div><p class="err" id="err-nuevo-${ctx}"></p>`;
+const durTxt = m => m < 60 ? m+' min' : (m%60 ? Math.floor(m/60)+' h '+(m%60)+' min' : (m/60)+' h');
+
+/* ============ Datos de ejemplo ============ */
+function seed(){
+  const usuarios = [
+    {id_usuario:1, dni:dni(34512876), nombre:'Lucía Varela',    correo:'lucia.varela@udc.es',   foto:null, fecha_nac:'2004-03-14', ciudad:'A Coruña', telefono:'612345678'},
+    {id_usuario:2, dni:dni(47829301), nombre:'Martín Pazos',    correo:'martin.pazos@udc.es',   foto:null, fecha_nac:'2003-07-22', ciudad:'A Coruña', telefono:'622981144'},
+    {id_usuario:3, dni:dni(53901247), nombre:'Andrea Souto',    correo:'andrea.souto@gmail.com',foto:null, fecha_nac:'1998-11-02', ciudad:'Oleiros',  telefono:'633450912'},
+    {id_usuario:4, dni:dni(32106598), nombre:'Diego Rial',      correo:'diego.rial@gmail.com',  foto:null, fecha_nac:'1995-01-30', ciudad:'A Coruña', telefono:'644120087'},
+    {id_usuario:5, dni:dni(78450123), nombre:'Noa Castro',      correo:'noa.castro@udc.es',     foto:null, fecha_nac:'2005-05-09', ciudad:'Arteixo',  telefono:'655873201'},
+    {id_usuario:6, dni:dni(46018832), nombre:'Brais Otero',     correo:'brais.otero@gmail.com', foto:null, fecha_nac:'2002-09-17', ciudad:'A Coruña', telefono:'666019283'},
+    {id_usuario:7, dni:dni(39774510), nombre:'Carla Méndez',    correo:'carla.mendez@gmail.com',foto:null, fecha_nac:'1999-12-05', ciudad:'Culleredo',telefono:'677340156'},
+    {id_usuario:8, dni:dni(50213968), nombre:'Iago Fernández',  correo:'iago.fdez@udc.es',      foto:null, fecha_nac:'2001-04-27', ciudad:'A Coruña', telefono:'688905432'}
+  ];
+  const practicaMap = {1:[1,2,5,16],2:[3,4,1,12],3:[2,7,11,18],4:[6,10,8,19],5:[5,9,15,14],6:[4,3,13,17],7:[1,10,16,17],8:[8,2,20,11]};
+  const practica = [];
+  Object.entries(practicaMap).forEach(([u,ds]) => ds.forEach(d => practica.push({id_usuario:+u, id_deporte:d})));
+
+  const Q = (id,dp,org,desc,niv,zona,max,off,hora,dur,estado,insc,asist) => ({q:{id_quedada:id,id_deporte:dp,id_usuario:org,descripcion:desc,nivel_minimo:niv,zona,max_participantes:max,fecha:diaRel(off),hora,duracion:dur,estado},insc,asist:!!asist});
+  const lista = [
+    Q(1, 1,7,'Rodaje suave por el Paseo Marítimo hasta la Torre. Ritmo cómodo, unos 6:00 min/km.','Principiante','Paseo Marítimo',12, 1,'08:00',60,'abierta',[2]),
+    Q(2, 2,3,'Partido de dobles. Buscamos a una persona más para completar la pista.','Intermedio','Santa Margarita',3, 2,'19:30',90,'abierta',[8]),
+    Q(3, 5,5,'Sesión de mañana con olas pequeñas, ideal para quien está empezando.','Principiante','Bastiagueiro',6, 3,'10:00',120,'abierta',[1]),
+    Q(4, 3,6,'Pachanga en las pistas del campus. Faltan jugadores para dos equipos.','Intermedio','Campus de Elviña',13, 2,'18:00',90,'abierta',[2,8]),
+    Q(5, 4,2,'3x3 en las canchas del paseo. Partidos a 21 puntos.','Intermedio','Riazor',5, 4,'17:00',60,'abierta',[6,8,4,3,7]),
+    Q(6, 6,4,'Ruta de 45 km por la costa hasta Sada y vuelta. Llevad cámara de repuesto.','Avanzado','Matogrande',8, 5,'09:30',180,'abierta',[8]),
+    Q(7,10,7,'Subida al Monte San Pedro y vuelta por el paseo. Paramos en el mirador.','Principiante','Monte San Pedro',15, 6,'11:00',150,'abierta',[4,5]),
+    Q(8, 1,1,'Series en la pista de atletismo: 6 x 800 m con 2 min de recuperación.','Intermedio','Campus de Elviña',8, 7,'19:00',75,'abierta',[2,7]),
+    Q(9, 8,8,'Búlder en rocódromo. Hay pies de gato de sobra para quien venga nuevo.','Principiante','Los Rosales',6, 8,'18:30',120,'abierta',[4]),
+    Q(15,16,7,'Yoga al aire libre frente al mar. Trae tu esterilla y algo de abrigo.','Principiante','Paseo Marítimo',12, 2,'09:00',60,'abierta',[5,3]),
+    Q(16,11,3,'Peloteo y partido a un set en las pistas municipales.','Intermedio','Santa Margarita',3, 3,'18:00',90,'abierta',[8]),
+    Q(17,15,5,'Salida en kayak por la ría de O Burgo. Ponemos chaleco y pala.','Principiante','Los Rosales',8, 4,'10:30',120,'abierta',[]),
+    Q(18,17,6,'Circuito funcional por estaciones: kettlebell, cuerdas y saltos.','Intermedio','Campus de Elviña',10, 5,'19:30',60,'abierta',[7,2]),
+    Q(19,13,6,'Pachanga de hockey en el polideportivo. Imprescindible saber patinar.','Avanzado','Riazor',9, 6,'20:00',90,'abierta',[]),
+    Q(20,12,2,'Partido de balonmano mixto. Faltan dos jugadores por equipo.','Intermedio','Campus de Elviña',13, 9,'18:00',90,'abierta',[6]),
+    Q(21,16,1,'Yoga suave para estirar después de los exámenes. Nivel tranquilo.','Principiante','Paseo Marítimo',10, 10,'19:00',60,'abierta',[]),
+    Q(10,7,3,'Vóley 2x2 en la arena. Suspendida por temporal.','Intermedio','Orzán',8, 1,'12:00',90,'cancelada',[5]),
+    Q(11,2,3,'Americano de pádel: rotamos parejas cada 20 minutos.','Intermedio','Santa Margarita',7,-9,'18:00',120,'finalizada',[1,8],true),
+    Q(12,1,1,'Tirada larga de domingo, 14 km por la costa.','Intermedio','Paseo Marítimo',10,-5,'09:00',90,'finalizada',[7,2],true),
+    Q(13,5,5,'Surf al atardecer en Bastiagueiro.','Principiante','Bastiagueiro',6,-2,'17:00',90,'finalizada',[1],true),
+    Q(14,10,7,'Ruta circular por el litoral de Oleiros.','Principiante','Bastiagueiro',15,-14,'10:30',180,'finalizada',[1,4],true)
+  ];
+  const quedadas = [], inscripciones = [], puntuaciones = [];
+  let pid = 1;
+  lista.forEach(({q,insc,asist}) => {
+    quedadas.push(q);
+    q.material = materialDe(DEPORTES_BASE.find(d => d.id_deporte === q.id_deporte).nombre);
+    insc.forEach((u,k) => {
+      const mat = {}; q.material.filter(m => m.modo === 'cada').forEach((m,j) => { mat[m.id] = (u + j + k) % 3 === 0 ? 'necesito' : 'tengo'; });
+      inscripciones.push({id_usuario:u, id_quedada:q.id_quedada, estado: asist ? 'asistió' : 'confirmada', material:mat});
+    });
+    if (q.estado === 'finalizada'){
+      puntuaciones.push({id:pid++, id_usuario:q.id_usuario, id_quedada:q.id_quedada, xp:XP_ORGANIZA, fecha:q.fecha});
+      insc.forEach(u => puntuaciones.push({id:pid++, id_usuario:u, id_quedada:q.id_quedada, xp:XP_PARTICIPA, fecha:q.fecha}));
+    }
+  });
+  // Chats: uno por quedada. Miembros = organizador + inscritos.
+  const T = (dias,h,m) => { const d = new Date(HOY); d.setDate(d.getDate()+dias); d.setHours(h,m,0,0); return d.getTime(); };
+  const nom = id => usuarios.find(u => u.id_usuario === id).nombre.split(' ')[0];
+  const mensajes = []; let mid = 1;
+  const M = (qid, uid, ts, texto) => mensajes.push({id:mid++, id_quedada:qid, id_usuario:uid, ts, texto});
+  lista.forEach(({q,insc}) => {
+    const off = Math.round((parseYmd(q.fecha) - HOY) / 864e5);
+    const base = Math.min(off, 0) - 4;
+    M(q.id_quedada, null, T(base,10,0), `${nom(q.id_usuario)} ha creado la quedada y el chat del grupo.`);
+    insc.forEach((u,k) => M(q.id_quedada, null, T(base,11+k,k*7), `${nom(u)} se ha unido al grupo.`));
+    if (q.estado === 'cancelada') M(q.id_quedada, null, T(-1,9,0), `${nom(q.id_usuario)} ha cancelado la quedada.`);
+    if (q.estado === 'finalizada') M(q.id_quedada, null, T(off,22,0), 'Quedada finalizada. Se han repartido los XP.');
+  });
+  M(3,5,T(-1,20,15),'¡Hola Lucía! El parte dice olas de medio metro, perfecto para empezar.');
+  M(3,5,T(0,9,2),'Llevo dos tablas de espuma, si necesitas una me dices.');
+  M(8,2,T(-1,18,40),'¿Las series son a ritmo de 5k o algo más suave?');
+  M(8,1,T(-1,19,5),'A ritmo de 5k más o menos, con 2 min de trote entre series.');
+  M(8,7,T(0,8,30),'Yo llevo cronómetro y conos 👍');
+  M(2,3,T(-1,21,0),'Iago, ¿te viene bien que juguemos tú y yo contra la pareja que entre?');
+  M(2,8,T(-1,21,12),'Perfecto. Yo llevo una pala de más por si alguien la necesita.');
+  M(12,7,T(-5,12,0),'¡Qué buena tirada! Repetimos pronto.');
+  M(13,5,T(-2,19,30),'Gracias por venir, ¡el agua estaba genial!');
+  mensajes.sort((a,b) => a.ts - b.ts);
+  const leidos = {1:{}};
+  lista.forEach(({q}) => { leidos[1][q.id_quedada] = Date.now(); });
+  leidos[1][3] = T(-1,0,0); leidos[1][8] = T(-1,19,5);
+  return {deportes: DEPORTES_BASE.map(d => ({...d})), usuarios, practica, quedadas, inscripciones, puntuaciones, mensajes, leidos, sesion:null};
+}
+
+let db;
+try { db = JSON.parse(localStorage.getItem(STORE_KEY)) || seed(); } catch(e){ db = seed(); }
+const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); } catch(e){} };
+const ui = { tab:'explorar', fDep:'todos', fNiv:'todos', detalle:null, confirm:null };
+
+/* ============ Consultas ============ */
+const yo = () => db.usuarios.find(u => u.id_usuario === db.sesion);
+const usuario = id => db.usuarios.find(u => u.id_usuario === id);
+const quedada = id => db.quedadas.find(q => q.id_quedada === id);
+const deportesDe = uid => db.practica.filter(p => p.id_usuario === uid).map(p => p.id_deporte);
+const inscritos = q => db.inscripciones.filter(i => i.id_quedada === q.id_quedada);
+const estaApuntado = (q,uid) => db.inscripciones.some(i => i.id_quedada === q.id_quedada && i.id_usuario === uid);
+const xpTotal = uid => db.puntuaciones.filter(p => p.id_usuario === uid).reduce((s,p) => s+p.xp, 0);
+const esFutura = q => q.fecha >= ymd(HOY);
+const estadoVisible = q => q.estado === 'abierta' && inscritos(q).length >= q.max_participantes ? 'completa' : q.estado;
+function resumenMaterial(q){
+  const ins = inscritos(q);
+  return (q.material || []).map(m => {
+    if (m.modo === 'org') return {m, ok:true};
+    const tienen = ins.filter(i => (i.material||{})[m.id] === 'tengo').length;
+    const necesitan = ins.filter(i => (i.material||{})[m.id] === 'necesito').length;
+    const faltan = Math.max(0, necesitan - (m.presta||0));
+    return {m, tienen, necesitan, faltan, ok: faltan === 0};
+  });
+}
+const faltaMaterial = q => resumenMaterial(q).some(r => !r.ok);
+const personas = q => inscritos(q).length + 1; // + organizador
+const llegaMinimo = q => personas(q) >= MIN_PERSONAS;
+const miembros = q => [q.id_usuario, ...inscritos(q).map(i => i.id_usuario)];
+const esMiembro = (q,uid) => miembros(q).includes(uid);
+const msgsDe = qid => db.mensajes.filter(m => m.id_quedada === qid);
+function noLeidos(uid, qid){
+  const t = ((db.leidos[uid] || {})[qid]) || 0;
+  return msgsDe(qid).filter(m => m.ts > t && m.id_usuario !== uid && m.id_usuario !== null).length;
+}
+function marcarLeido(uid, qid){ db.leidos[uid] = db.leidos[uid] || {}; db.leidos[uid][qid] = Date.now(); }
+function postMsg(qid, uid, texto){ db.mensajes.push({id: Math.max(0,...db.mensajes.map(m => m.id))+1, id_quedada:qid, id_usuario:uid, ts:Date.now(), texto}); }
+const sysMsg = (qid, texto) => postMsg(qid, null, texto);
+const primerNombre = uid => usuario(uid).nombre.split(' ')[0];
+const chatsDe = uid => db.quedadas.filter(q => esMiembro(q,uid))
+  .map(q => ({q, ult: msgsDe(q.id_quedada).slice(-1)[0]}))
+  .sort((a,b) => (b.ult ? b.ult.ts : 0) - (a.ult ? a.ult.ts : 0));
+function hora(ts){
+  const d = new Date(ts), hoy = new Date(); hoy.setHours(0,0,0,0);
+  const dia = new Date(d); dia.setHours(0,0,0,0);
+  const diff = Math.round((hoy - dia) / 864e5);
+  if (diff === 0) return pad2(d.getHours())+':'+pad2(d.getMinutes());
+  if (diff === 1) return 'Ayer';
+  return d.toLocaleDateString('es-ES',{day:'numeric',month:'short'}).replace('.','');
+}
+function diaChat(ts){
+  const d = new Date(ts); d.setHours(0,0,0,0); const hoy = new Date(); hoy.setHours(0,0,0,0);
+  const diff = Math.round((hoy - d) / 864e5);
+  return diff === 0 ? 'Hoy' : diff === 1 ? 'Ayer' : fLarga(ymd(d));
+}
+const matPorTraer = q => (q.material || []).filter(m => m.modo === 'cada');
+const ordenar = (a,b) => (a.fecha+a.hora).localeCompare(b.fecha+b.hora);
+function rango(xp){
+  let i = 0; RANGOS.forEach((r,k) => { if (xp >= r.min) i = k; });
+  const sig = RANGOS[i+1];
+  return { num:i+1, nombre:RANGOS[i].n, sig: sig ? sig.min : null, sigNombre: sig ? sig.n : null, prog: sig ? (xp-RANGOS[i].min)/(sig.min-RANGOS[i].min) : 1 };
+}
+
+/* ============ Componentes ============ */
+function avatar(u, size=40){
+  if (!u) return '';
+  const style = `width:${size}px;height:${size}px;font-size:${Math.round(size*.4)}px`;
+  if (u.foto) return `<span class="av" style="${style}"><img src="${u.foto}" alt="Foto de ${esc(u.nombre)}"></span>`;
+  const ini = u.nombre.split(/\s+/).slice(0,2).map(p => p[0]).join('').toUpperCase();
+  return `<span class="av" style="${style};background:${AV_COLORS[u.id_usuario % AV_COLORS.length]}" aria-hidden="true">${esc(ini)}</span>`;
+}
+const pillEstado = e => `<span class="pill pill-${e.replace(/\s+/g,'-')}">${e}</span>`;
+const lvlTag = n => `<span class="lvl lvl-${NIVELES.indexOf(n)}">${esc(n)}</span>`;
+
+function cardQuedada(q){
+  const d = dep(q.id_deporte), me = db.sesion;
+  const rol = q.id_usuario === me ? 'Organizas' : (estaApuntado(q,me) ? 'Apuntada/o' : '');
+  const day = parseYmd(q.fecha).getDate();
+  return `<button class="qcard" data-action="detalle" data-id="${q.id_quedada}" style="--sport:${d.color}">
+    <span class="qdate"><span class="dow">${fDow(q.fecha)}</span><span class="dnum">${day}</span><span class="mon">${fMon(q.fecha)}</span></span>
+    <span class="qbody">
+      <span class="qtop"><span class="sport">${esc(d.nombre)}</span>${pillEstado(estadoVisible(q))}</span>
+      <span class="qdesc">${esc(q.descripcion)}</span>
+      <span class="qmeta">${q.hora} · ${durTxt(q.duracion)} · ${esc(q.zona)}</span>
+      <span class="qfoot"><span style="display:flex;gap:6px;flex-wrap:wrap">${lvlTag(q.nivel_minimo)}${q.estado==='abierta' && !llegaMinimo(q) ? '<span class="pill pill-cancelada">Falta gente</span>' : ''}${q.estado==='abierta' && faltaMaterial(q) ? '<span class="pill pill-completa">Falta material</span>' : ''}</span><span class="plazas">${rol ? `<span class="pill pill-rol">${rol}</span> ` : ''}${inscritos(q).length}/${q.max_participantes} plazas</span></span>
+    </span></button>`;
+}
+
+function xpCard(uid){
+  const xp = xpTotal(uid), r = rango(xp);
+  return `<div class="xpcard">
+    <div class="xprow"><div><div style="font-size:13px;color:#c9d8ea;font-weight:600;margin-bottom:6px">Tu puntuación total</div><div class="xpnum">${xp}<small>XP</small></div></div>
+    <span class="lvl-badge">Nivel ${r.num} · ${r.nombre}</span></div>
+    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(r.prog*100)}"><span style="width:${Math.round(r.prog*100)}%"></span></div>
+    <div class="xpnote">${r.sig ? `Te faltan <b style="color:#fff">${r.sig-xp} XP</b> para llegar a ${r.sigNombre}.` : 'Has alcanzado el nivel máximo.'} Participar suma +${XP_PARTICIPA} XP y organizar +${XP_ORGANIZA} XP, siempre que la quedada llegue al mínimo de ${MIN_PERSONAS} personas.</div>
+  </div>`;
+}
+
+/* ============ Pantallas ============ */
+function renderRegistro(){
+  return `
+  <section class="hero">
+    <svg class="logo logo-hero" viewBox="-2 -2 271 68" role="img" aria-label="XPorte" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(0,0) scale(1)" fill="none" stroke-linecap="round" stroke-width="10">
+    <line x1="47" y1="59" x2="17" y2="24" stroke="#ffffff"/>
+    <circle cx="8" cy="10" r="6.800000000000001" fill="#ffffff" stroke="none"/>
+    <line x1="11" y1="59" x2="41" y2="24" stroke="#ffb627"/>
+    <circle cx="50" cy="10" r="6.800000000000001" fill="#ffb627" stroke="none"/>
+  </g><g transform="translate(64,0)"><path d="M5 59V5h17a16 16 0 0 1 0 32H5" stroke="#ffb627"/></g><g transform="translate(113,0)"><ellipse cx="19" cy="41" rx="14" ry="18" stroke="#ffffff"/></g><g transform="translate(157,0)"><path d="M5 59V39q0-16 16-16h5" stroke="#ffffff"/></g><g transform="translate(194,0)"><path d="M11 5v42q0 12 12 12h3M3 23h22" stroke="#ffffff"/></g><g transform="translate(229,0)"><path d="M5.5 41H33A14 18 0 1 0 30.5 51.3" stroke="#ffffff"/></g></g></svg>
+    <p>Encuentra gente de tu nivel cerca de ti, apúntate a quedadas deportivas y gana XP cada vez que participas.</p>
+    <div class="steps"><span>1. Crea tu cuenta</span><span>2. Únete a una quedada</span><span>3. Suma XP</span></div>
+  </section>
+  <section class="card reg-card">
+    <h2>Crear cuenta</h2>
+    <p>Todos los campos son obligatorios salvo la foto.</p>
+    <form class="form" id="form-registro" novalidate>
+      <div class="photo-pick">
+        <span id="reg-foto-prev">${avatar({id_usuario:0,nombre:'?',foto:null},56)}</span>
+        <label class="btn btn-ghost btn-sm" for="reg-foto">Subir foto de perfil</label>
+        <input type="file" id="reg-foto" accept="image/*">
+      </div>
+      <div class="field"><label for="reg-nombre">Nombre y apellidos</label><input class="input" id="reg-nombre" name="nombre" autocomplete="name" placeholder="Ej. Sara López"><p class="err" id="err-nombre"></p></div>
+      <div class="row2">
+        <div class="field"><label for="reg-dni">DNI</label><input class="input" id="reg-dni" name="dni" placeholder="12345678Z" maxlength="9" style="text-transform:uppercase"><p class="err" id="err-dni"></p></div>
+        <div class="field"><label for="reg-tel">Teléfono</label><input class="input" id="reg-tel" name="telefono" inputmode="tel" placeholder="600123456" maxlength="9"><p class="err" id="err-telefono"></p></div>
+      </div>
+      <div class="field"><label for="reg-correo">Correo electrónico</label><input class="input" id="reg-correo" name="correo" type="email" autocomplete="email" placeholder="nombre@udc.es"><p class="err" id="err-correo"></p></div>
+      <div class="row2">
+        <div class="field"><label for="reg-nac">Fecha de nacimiento</label><input class="input" id="reg-nac" name="fecha_nac" type="date" max="${ymd(HOY)}"><p class="err" id="err-fecha_nac"></p></div>
+        <div class="field"><label for="reg-ciudad">Ciudad</label><select class="input" id="reg-ciudad" name="ciudad">${CIUDADES.map(c => `<option>${c}</option>`).join('')}</select></div>
+      </div>
+      <div class="field"><span class="lbl">Deportes que practicas</span><span class="hint">Te recomendaremos quedadas de estos deportes.</span><div class="chips" id="reg-chips">${chipsReg([])}</div><p class="err" id="err-deportes"></p>${addSport('reg')}</div>
+      <button class="btn btn-primary" type="submit">Crear cuenta y empezar</button>
+    </form>
+  </section>
+  <div class="alt">
+    <div class="divider">o</div>
+    <button class="btn btn-xp" data-action="demo">Entrar con la cuenta de ejemplo (Lucía)</button>
+    <form id="form-login" class="form" novalidate style="gap:8px">
+      <div class="field" style="text-align:left"><label for="login-correo">¿Ya tienes cuenta? Entra con tu correo</label>
+      <div style="display:flex;gap:8px"><input class="input" id="login-correo" name="correo" type="email" placeholder="tu@correo.com"><button class="btn btn-ghost btn-sm" type="submit">Entrar</button></div>
+      <p class="err" id="err-login"></p></div>
+    </form>
+  </div>`;
+}
+
+function renderInicio(){
+  const u = yo(), me = u.id_usuario, misDeps = deportesDe(me);
+  const proximas = db.quedadas.filter(q => q.estado === 'abierta' && esFutura(q) && (q.id_usuario === me || estaApuntado(q,me))).sort(ordenar);
+  const recom = db.quedadas.filter(q => q.estado === 'abierta' && esFutura(q) && q.id_usuario !== me && !estaApuntado(q,me)
+                  && misDeps.includes(q.id_deporte) && inscritos(q).length < q.max_participantes).sort(ordenar).slice(0,3);
+  const tabla = deportesOrd().map(d => ({d, nq: db.quedadas.filter(q => q.id_deporte === d.id_deporte && q.estado !== 'cancelada').length,
+                                     nu: db.practica.filter(p => p.id_deporte === d.id_deporte).length}))
+                        ;
+  return `
+  <header class="topbar">
+    <div><svg class="logo logo-top" viewBox="-2 -2 271 68" role="img" aria-label="XPorte" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(0,0) scale(1)" fill="none" stroke-linecap="round" stroke-width="10">
+    <line x1="47" y1="59" x2="17" y2="24" stroke="#ffffff"/>
+    <circle cx="8" cy="10" r="6.800000000000001" fill="#ffffff" stroke="none"/>
+    <line x1="11" y1="59" x2="41" y2="24" stroke="#ffb627"/>
+    <circle cx="50" cy="10" r="6.800000000000001" fill="#ffb627" stroke="none"/>
+  </g><g transform="translate(64,0)"><path d="M5 59V5h17a16 16 0 0 1 0 32H5" stroke="#ffb627"/></g><g transform="translate(113,0)"><ellipse cx="19" cy="41" rx="14" ry="18" stroke="#ffffff"/></g><g transform="translate(157,0)"><path d="M5 59V39q0-16 16-16h5" stroke="#ffffff"/></g><g transform="translate(194,0)"><path d="M11 5v42q0 12 12 12h3M3 23h22" stroke="#ffffff"/></g><g transform="translate(229,0)"><path d="M5.5 41H33A14 18 0 1 0 30.5 51.3" stroke="#ffffff"/></g></g></svg><h1 style="margin-top:12px">Hola, ${esc(u.nombre.split(' ')[0])}</h1><div class="sub">${esc(u.ciudad)} · ${fLarga(ymd(HOY))}</div></div>
+    <button data-action="go" data-route="perfil" style="background:none;border:0;padding:0;border-radius:50%" aria-label="Ir a tu perfil">${avatar(u,50)}</button>
+  </header>
+  <div class="pad" style="padding-top:14px">
+    ${xpCard(me)}
+    <section class="section">
+      <div class="section-h"><h2>Tus próximas quedadas</h2><button class="link" data-action="go" data-route="quedadas" data-tab="apuntado">Ver todas</button></div>
+      ${proximas.length ? proximas.slice(0,3).map(cardQuedada).join('') : `<div class="empty">Todavía no te has apuntado a ninguna quedada.<br><button class="link" data-action="go" data-route="quedadas">Buscar quedadas</button></div>`}
+    </section>
+    <section class="section">
+      <div class="section-h"><h2>Recomendadas para ti</h2><button class="link" data-action="go" data-route="quedadas" data-tab="explorar">Explorar</button></div>
+      ${recom.length ? recom.map(cardQuedada).join('') : `<div class="empty">No hay quedadas abiertas de tus deportes ahora mismo. ¿Por qué no organizas una?</div>`}
+      <button class="btn btn-primary" data-action="crear">Organizar una quedada</button>
+    </section>
+    <section class="section">
+      <div class="section-h"><h2>Deportes en XPorte</h2></div>
+      <div class="deptable">
+        <div class="deprow head"><span>Deporte</span><span class="n">Quedadas</span><span class="n">Usuarios</span></div>
+        ${(ui.verDeps ? tabla : tabla.slice(0,8)).map(t => `<div class="deprow"><span><i class="dot" style="background:${t.d.color}"></i>${esc(t.d.nombre)}</span><span class="n">${t.nq}</span><span class="n">${t.nu}</span></div>`).join('')}
+      </div>
+      <button class="link" data-action="ver-deps" style="align-self:center">${ui.verDeps ? 'Ver menos' : `Ver los ${db.deportes.length} deportes`}</button>
+    </section>
+    <div class="foot-space"></div>
+  </div>`;
+}
+
+function renderQuedadas(){
+  const me = db.sesion;
+  let lista = db.quedadas.slice();
+  if (ui.tab === 'explorar') lista = lista.filter(q => q.estado === 'abierta' && esFutura(q));
+  if (ui.tab === 'apuntado') lista = lista.filter(q => estaApuntado(q,me));
+  if (ui.tab === 'organizo') lista = lista.filter(q => q.id_usuario === me);
+  if (ui.fDep !== 'todos') lista = lista.filter(q => q.id_deporte === Number(ui.fDep));
+  if (ui.fNiv !== 'todos') lista = lista.filter(q => q.nivel_minimo === ui.fNiv);
+  lista.sort(ui.tab === 'explorar' ? ordenar : (a,b) => {
+    const fa = esFutura(a) && a.estado==='abierta', fb = esFutura(b) && b.estado==='abierta';
+    return fa !== fb ? (fa ? -1 : 1) : (fa ? ordenar(a,b) : ordenar(b,a));
+  });
+  const seg = (k,t) => `<button data-action="tab" data-tab="${k}" aria-pressed="${ui.tab===k}">${t}</button>`;
+  const vacio = {explorar:'No hay quedadas abiertas con estos filtros.', apuntado:'No te has apuntado a ninguna quedada todavía.', organizo:'Aún no has organizado ninguna quedada.'}[ui.tab];
+  return `
+  <header class="topbar">
+    <div><h1>Quedadas</h1><div class="sub">A Coruña y alrededores</div></div>
+    <button class="btn btn-xp btn-sm" data-action="crear">+ Crear</button>
+  </header>
+  <div class="pad" style="padding-top:14px;display:flex;flex-direction:column;gap:10px">
+    <div class="seg" role="group" aria-label="Tipo de lista">${seg('explorar','Explorar')}${seg('apuntado','Me apunté')}${seg('organizo','Organizo')}</div>
+    <div class="filters">
+      <select id="f-dep" aria-label="Filtrar por deporte"><option value="todos">Todos los deportes</option>${deportesOrd().map(d => `<option value="${d.id_deporte}" ${String(ui.fDep)===String(d.id_deporte)?'selected':''}>${esc(d.nombre)}</option>`).join('')}</select>
+      <select id="f-niv" aria-label="Filtrar por nivel mínimo"><option value="todos">Cualquier nivel</option>${NIVELES.map(n => `<option ${ui.fNiv===n?'selected':''}>${n}</option>`).join('')}</select>
+    </div>
+    <div class="count">${lista.length} ${lista.length===1?'quedada':'quedadas'}</div>
+    ${lista.length ? lista.map(cardQuedada).join('') : `<div class="empty">${vacio}</div>`}
+    <div class="foot-space"></div>
+  </div>`;
+}
+
+function renderPerfil(){
+  const u = yo(), me = u.id_usuario, xp = xpTotal(me), r = rango(xp), misDeps = deportesDe(me);
+  const organizadas = db.quedadas.filter(q => q.id_usuario === me).length;
+  const participadas = db.inscripciones.filter(i => i.id_usuario === me && i.estado === 'asistió').length;
+  const hist = db.puntuaciones.filter(p => p.id_usuario === me).sort((a,b) => b.fecha.localeCompare(a.fecha) || b.id - a.id);
+  const depChips = deportesOrd().map(d => chip(d, misDeps.includes(d.id_deporte), 'data-action="toggle-dep"')).join('');
+  return `
+  <header class="profile-head">
+    <label class="av-edit" for="perfil-foto" title="Cambiar foto de perfil">${avatar(u,92)}<span class="cam" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><input type="file" id="perfil-foto" accept="image/*" aria-label="Cambiar foto de perfil"></label>
+    <div class="name">${esc(u.nombre)}</div>
+    <div class="meta">${esc(u.ciudad)} · ${edad(u.fecha_nac)} años · Nivel ${r.num} ${r.nombre}</div>
+  </header>
+  <div class="stats">
+    <div class="stat xp"><b>${xp}</b><span>XP total</span></div>
+    <div class="stat"><b>${participadas}</b><span>Participadas</span></div>
+    <div class="stat"><b>${organizadas}</b><span>Organizadas</span></div>
+  </div>
+  <div class="pad">
+    <section class="section">
+      <div class="section-h"><h2>Deportes que practicas</h2></div>
+      <div class="chips">${depChips}</div>
+      ${addSport('perfil')}
+    </section>
+    <section class="section">
+      <div class="section-h"><h2>Historial de XP</h2><span class="count">${hist.length} registros</span></div>
+      ${hist.length ? `<div class="hist">${hist.map(p => { const q = quedada(p.id_quedada), d = dep(q.id_deporte), org = q.id_usuario === me;
+        return `<div class="hrow"><i class="dot" style="background:${d.color};margin:0;width:12px;height:12px"></i><div class="t"><b>${org?'Organizaste':'Participaste en'} ${esc(d.nombre)}</b><span>${fCorta(p.fecha)} · ${esc(q.zona)}</span></div><span class="x">+${p.xp}</span></div>`; }).join('')}</div>`
+        : `<div class="empty">Aún no tienes puntos. Apúntate a una quedada y gana tus primeros ${XP_PARTICIPA} XP.</div>`}
+    </section>
+    <section class="section">
+      <div class="section-h"><h2>Tus datos</h2></div>
+      <dl class="datalist">
+        <div><dt>DNI</dt><dd>${esc(u.dni.slice(0,2))}****${esc(u.dni.slice(6))}</dd></div>
+        <div><dt>Correo</dt><dd>${esc(u.correo)}</dd></div>
+        <div><dt>Teléfono</dt><dd>${esc(u.telefono.replace(/(\d{3})(\d{3})(\d{3})/,'$1 $2 $3'))}</dd></div>
+        <div><dt>Nacimiento</dt><dd>${fCorta(u.fecha_nac)}</dd></div>
+        <div><dt>Ciudad</dt><dd>${esc(u.ciudad)}</dd></div>
+      </dl>
+    </section>
+    <section class="section" style="margin-bottom:24px">
+      <button class="btn btn-ghost" data-action="logout">Cerrar sesión</button>
+      <button class="btn btn-danger" data-action="reset">Restablecer datos de ejemplo</button>
+    </section>
+  </div>`;
+}
+
+const chatIcon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg>';
+const chatAv = (q, size=46) => { const d = dep(q.id_deporte); const ini = d.nombre.replace(/[^\p{L} ]/gu,'').split(' ').filter(Boolean).slice(0,2).map(w => w[0]).join('').toUpperCase();
+  return `<span class="chatav" style="width:${size}px;height:${size}px;background:${d.color}" aria-hidden="true">${esc(ini)}</span>`; };
+const chatTitulo = q => `${dep(q.id_deporte).nombre} · ${q.zona}`;
+
+function renderChats(){
+  const me = db.sesion;
+  if (ui.chat && quedada(ui.chat) && esMiembro(quedada(ui.chat), me)) return renderChat(quedada(ui.chat));
+  ui.chat = null;
+  const lista = chatsDe(me);
+  return `
+  <header class="topbar"><div><h1>Chats</h1><div class="sub">Un grupo por cada quedada en la que estás</div></div></header>
+  <div class="pad" style="padding-top:14px">
+    ${lista.length ? `<div class="chatlist">${lista.map(({q,ult}) => {
+      const nl = noLeidos(me, q.id_quedada);
+      const quien = ult ? (ult.id_usuario === null ? '' : ult.id_usuario === me ? 'Tú: ' : primerNombre(ult.id_usuario)+': ') : '';
+      return `<button class="chatitem" data-action="abrir-chat" data-id="${q.id_quedada}">
+        ${chatAv(q)}
+        <span class="chatbody">
+          <span class="chattop"><b>${esc(chatTitulo(q))}</b><span class="chattime ${nl?'new':''}">${ult ? hora(ult.ts) : ''}</span></span>
+          <span class="chatlast ${nl?'new':''}">${ult ? esc(quien + ult.texto) : 'Sin mensajes'}</span>
+          <span class="chatsub"><span>${fDow(q.fecha)} ${parseYmd(q.fecha).getDate()} ${fMon(q.fecha)} · ${miembros(q).length} ${miembros(q).length === 1 ? 'miembro' : 'miembros'}</span>${q.estado !== 'abierta' ? pillEstado(q.estado) : (nl ? `<span class="nbadge">${nl}</span>` : '')}</span>
+        </span></button>`; }).join('')}</div>`
+    : `<div class="empty">Todavía no estás en ningún chat. Apúntate a una quedada u organiza una y entrarás automáticamente en su grupo.<br><button class="link" data-action="go" data-route="quedadas">Ver quedadas</button></div>`}
+    <div class="foot-space"></div>
+  </div>`;
+}
+
+function renderChat(q){
+  const me = db.sesion; marcarLeido(me, q.id_quedada); save();
+  const msgs = msgsDe(q.id_quedada);
+  let html = '', diaPrev = '';
+  msgs.forEach((m,k) => {
+    const dia = diaChat(m.ts);
+    if (dia !== diaPrev) { html += `<div class="daysep"><span>${dia}</span></div>`; diaPrev = dia; }
+    if (m.id_usuario === null) { html += `<div class="sysmsg">${esc(m.texto)}</div>`; return; }
+    const mio = m.id_usuario === me, u = usuario(m.id_usuario);
+    const prev = msgs[k-1], seguido = prev && prev.id_usuario === m.id_usuario && diaChat(prev.ts) === dia;
+    const t = new Date(m.ts);
+    html += `<div class="msg ${mio?'mine':''} ${seguido?'cont':''}">
+      ${!mio ? (seguido ? '<span class="avsp"></span>' : avatar(u,30)) : ''}
+      <div class="bubble">${!mio && !seguido ? `<span class="who" style="color:${AV_COLORS[u.id_usuario % AV_COLORS.length]}">${esc(u.nombre.split(' ')[0])}${u.id_usuario === q.id_usuario ? ' · organiza' : ''}</span>` : ''}${esc(m.texto)}<span class="mt">${pad2(t.getHours())}:${pad2(t.getMinutes())}</span></div></div>`;
+  });
+  const typing = ui.escribiendo && ui.escribiendo.qid === q.id_quedada ? `<div class="sysmsg typing">${esc(primerNombre(ui.escribiendo.uid))} está escribiendo…</div>` : '';
+  return `<div class="chatview">
+    <header class="chathead">
+      <button class="x-btn" data-action="chat-back" aria-label="Volver a chats"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      ${chatAv(q,40)}
+      <div class="chinfo"><b>${esc(chatTitulo(q))}</b><span>${fDow(q.fecha)} ${parseYmd(q.fecha).getDate()} ${fMon(q.fecha)} · ${q.hora} · ${miembros(q).map(primerNombre).join(', ')}</span></div>
+      <button class="btn btn-ghost btn-sm" data-action="detalle" data-id="${q.id_quedada}" style="border-color:rgba(255,255,255,.3);color:#fff">Quedada</button>
+    </header>
+    <div class="msgs" id="msgs">${html}${typing}</div>
+    <form class="chatinput" id="form-chat" autocomplete="off">
+      <input class="input" id="chat-texto" name="texto" maxlength="300" placeholder="Escribe un mensaje…" aria-label="Mensaje">
+      <button class="btn btn-primary btn-sm" type="submit" aria-label="Enviar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button>
+    </form>
+  </div>`;
+}
+
+/* ============ Hojas: detalle y crear ============ */
+function renderDetalle(){
+  const q = quedada(ui.detalle); if (!q) return '';
+  const d = dep(q.id_deporte), me = db.sesion, org = usuario(q.id_usuario);
+  const ins = inscritos(q), n = ins.length, est = estadoVisible(q);
+  const soyOrg = q.id_usuario === me, apuntado = estaApuntado(q,me);
+  const ganado = db.puntuaciones.find(p => p.id_usuario === me && p.id_quedada === q.id_quedada);
+  let acciones = '';
+  const porTraer = matPorTraer(q);
+  const miIns = db.inscripciones.find(i => i.id_quedada === q.id_quedada && i.id_usuario === me);
+  if (ui.confirm === 'material'){
+    const actual = (miIns && miIns.material) || {};
+    acciones = `<form class="confirm" id="form-mat"><p><b>${miIns ? 'Cambia tu material' : '¿Tienes el material?'}</b> Marca lo que llevas y lo que necesitas que te presten.</p>
+      ${porTraer.map(m => `<fieldset class="matpick"><legend>${esc(m.nombre)}${m.presta ? ` <span>· el organizador presta ${m.presta}</span>` : ''}</legend>
+        <label><input type="radio" name="m-${m.id}" value="tengo" ${actual[m.id] !== 'necesito' ? 'checked' : ''}><span>Lo tengo</span></label>
+        <label><input type="radio" name="m-${m.id}" value="necesito" ${actual[m.id] === 'necesito' ? 'checked' : ''}><span>Lo necesito</span></label></fieldset>`).join('')}
+      <button class="btn btn-primary" type="submit">${miIns ? 'Guardar cambios' : 'Confirmar y apuntarme'}</button>
+      <button class="btn btn-ghost" type="button" data-action="confirm" data-c="">Volver</button></form>`;
+  } else if (ui.confirm === 'finalizar'){
+    acciones = `<div class="confirm"><p><b>¿Finalizar la quedada?</b> Se sumarán ${XP_PARTICIPA} XP a cada una de las ${n} personas apuntadas y ${XP_ORGANIZA} XP a ti como organizador/a. No se puede deshacer.</p>
+      <button class="btn btn-xp" data-action="finalizar">Sí, finalizar y repartir XP</button><button class="btn btn-ghost" data-action="confirm" data-c="">Volver</button></div>`;
+  } else if (ui.confirm === 'norealizada'){
+    acciones = `<div class="confirm"><p><b>¿Cerrar como no realizada?</b> No se ha llegado al mínimo de ${MIN_PERSONAS} personas, así que nadie ganará XP. No se puede deshacer.</p>
+      <button class="btn btn-danger" data-action="norealizada">Sí, no se ha realizado</button><button class="btn btn-ghost" data-action="confirm" data-c="">Volver</button></div>`;
+  } else if (ui.confirm === 'cancelar'){
+    acciones = `<div class="confirm"><p><b>¿Cancelar la quedada?</b> Las personas apuntadas verán que se ha cancelado y nadie ganará XP.</p>
+      <button class="btn btn-danger" data-action="cancelar">Sí, cancelar quedada</button><button class="btn btn-ghost" data-action="confirm" data-c="">Volver</button></div>`;
+  } else if (q.estado === 'finalizada'){
+    acciones = ganado ? `<div class="xpinfo">Quedada finalizada. Ganaste <b>+${ganado.xp} XP</b> el ${fCorta(ganado.fecha)}.</div>` : `<div class="xpinfo">Esta quedada ya ha finalizado.</div>`;
+  } else if (q.estado === 'no realizada'){
+    acciones = `<div class="xpinfo" style="background:#fbe9e8;border-color:#f1c4c1;color:var(--danger)">La quedada no se realizó porque no llegó al mínimo de ${MIN_PERSONAS} personas. Nadie ganó XP.</div>`;
+  } else if (q.estado === 'cancelada'){
+    acciones = `<div class="xpinfo" style="background:#fbe9e8;border-color:#f1c4c1;color:var(--danger)">El organizador canceló esta quedada.</div>`;
+  } else if (soyOrg && !llegaMinimo(q)){
+    acciones = `<div class="xpinfo">Eres quien organiza. Para poder finalizarla y repartir XP necesitas al menos ${MIN_PERSONAS - 1} participante además de ti.</div>
+      <div class="actions"><button class="btn btn-xp" disabled>Finalizar y repartir XP</button><button class="btn btn-ghost" data-action="confirm" data-c="norealizada">Cerrar como no realizada</button><button class="btn btn-danger" data-action="confirm" data-c="cancelar">Cancelar quedada</button></div>`;
+  } else if (soyOrg){
+    acciones = `<div class="xpinfo">Eres quien organiza esta quedada. Cuando termine, finalízala para repartir los XP.</div>
+      <div class="actions"><button class="btn btn-xp" data-action="confirm" data-c="finalizar">Finalizar y repartir XP</button><button class="btn btn-danger" data-action="confirm" data-c="cancelar">Cancelar quedada</button></div>`;
+  } else if (apuntado){
+    acciones = `<div class="xpinfo">Estás apuntado/a. Ganarás <b>+${XP_PARTICIPA} XP</b> cuando el organizador cierre la quedada.</div>
+      ${porTraer.length ? `<button class="btn btn-ghost" data-action="confirm" data-c="material">Cambiar mi material</button>` : ''}
+      <button class="btn btn-ghost" data-action="desapuntar">Desapuntarme</button>`;
+  } else if (est === 'completa'){
+    acciones = `<button class="btn btn-primary" disabled>Quedada completa</button>`;
+  } else {
+    acciones = `<div class="xpinfo">Participar en esta quedada te dará <b>+${XP_PARTICIPA} XP</b>. Al apuntarte entrarás en el chat del grupo.</div><button class="btn btn-primary" ${porTraer.length ? 'data-action="confirm" data-c="material"' : 'data-action="apuntar"'}>Apuntarme</button>`;
+  }
+  return `<div class="sheet-wrap" data-action="close-bg"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="det-title" style="border-top:6px solid ${d.color}">
+    <div class="sheet-grip"></div>
+    <div class="sheet-head"><div><div style="display:flex;gap:8px;align-items:center;margin-bottom:6px">${pillEstado(est)}${lvlTag(q.nivel_minimo)}</div><h3 id="det-title">${esc(d.nombre)} en ${esc(q.zona)}</h3></div>
+      <button class="x-btn" data-action="close" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="sheet-body">
+      <p style="margin:0">${esc(q.descripcion)}</p>
+      <div class="facts">
+        <div class="fact" style="grid-column:1/-1"><span>Fecha</span><b>${fLarga(q.fecha)}</b></div>
+        <div class="fact"><span>Hora</span><b>${q.hora}</b></div>
+        <div class="fact"><span>Duración</span><b>${durTxt(q.duracion)}</b></div>
+        <div class="fact"><span>Zona</span><b>${esc(q.zona)}</b></div>
+        <div class="fact"><span>Plazas</span><b>${n} de ${q.max_participantes}</b><div class="sbar"><span style="width:${Math.min(100,n/q.max_participantes*100)}%"></span></div></div>
+      </div>
+      ${q.estado === 'abierta' ? (llegaMinimo(q)
+        ? `<div class="minnote ok"><b>Mínimo alcanzado.</b> Sois ${personas(q)} personas contando a quien organiza (mínimo ${MIN_PERSONAS}).</div>`
+        : `<div class="minnote warn"><b>Falta ${MIN_PERSONAS - personas(q)} participante.</b> Hacen falta al menos ${MIN_PERSONAS} personas contando a quien organiza. Si no se llega, la quedada no se realiza y nadie gana XP.</div>`) : ''}
+      ${esMiembro(q,me) ? `<button class="btn btn-ghost" data-action="abrir-chat" data-id="${q.id_quedada}">${chatIcon}Abrir chat del grupo${noLeidos(me,q.id_quedada) ? ` <span class="nbadge">${noLeidos(me,q.id_quedada)}</span>` : ''}</button>` : ''}
+      <div><div class="lbl" style="font-size:13px;font-weight:700;margin-bottom:8px">Organiza</div>
+        <div class="person">${avatar(org,42)}<div><b>${esc(org.nombre)}${soyOrg?' (tú)':''}</b><span>${xpTotal(org.id_usuario)} XP · ${esc(org.ciudad)}</span></div></div></div>
+      <div><div class="lbl" style="font-size:13px;font-weight:700;margin-bottom:8px">Material</div>
+        ${(q.material||[]).length ? `<div class="matlist">${resumenMaterial(q).map(rm => rm.m.modo === 'org'
+          ? `<div class="matrow-v"><div><b>${esc(rm.m.nombre)}</b><span>Lo pone quien organiza</span></div><span class="pill pill-abierta">Cubierto</span></div>`
+          : `<div class="matrow-v"><div><b>${esc(rm.m.nombre)}</b><span>Cada participante trae el suyo${rm.m.presta ? ` · se prestan ${rm.m.presta}` : ''}<br>${rm.tienen} lo tienen · ${rm.necesitan} lo necesitan</span></div>${rm.ok ? '<span class="pill pill-abierta">Cubierto</span>' : `<span class="pill pill-completa">Faltan ${rm.faltan}</span>`}</div>`).join('')}</div>`
+          : `<div class="count">No hace falta material.</div>`}</div>
+      <div><div class="lbl" style="font-size:13px;font-weight:700;margin-bottom:8px">Participantes (${n})</div>
+        ${n ? `<div class="plist">${ins.map(i => { const p = usuario(i.id_usuario); return `<div class="person">${avatar(p,34)}<div><b style="font-size:14px">${esc(p.nombre)}${p.id_usuario===me?' (tú)':''}</b><span>${i.estado}${(() => { const nec = (q.material||[]).filter(m => (i.material||{})[m.id] === 'necesito').map(m => m.nombre.toLowerCase()); return nec.length ? ' · necesita ' + esc(nec.join(', ')) : ''; })()}</span></div></div>`; }).join('')}</div>` : `<div class="count">Nadie se ha apuntado todavía.</div>`}</div>
+      ${acciones}
+    </div></div></div>`;
+}
+
+function renderCrear(){
+  const misDeps = deportesDe(db.sesion);
+  const def = misDeps[0] || 1;
+  return `<div class="sheet-wrap" data-action="close-bg"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="crear-title">
+    <div class="sheet-grip"></div>
+    <div class="sheet-head"><div><h3 id="crear-title">Organizar quedada</h3><div class="count" style="margin-top:4px">Serás la única persona organizadora. Al finalizarla ganarás +${XP_ORGANIZA} XP.</div></div>
+      <button class="x-btn" data-action="close" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <form class="sheet-body form" id="form-crear" novalidate>
+      <div class="row2">
+        <div class="field"><label for="c-dep">Deporte</label><select class="input" id="c-dep" name="id_deporte">${deportesOrd().map(d => `<option value="${d.id_deporte}" ${d.id_deporte===def?'selected':''}>${esc(d.nombre)}</option>`).join('')}<option value="nuevo">+ Otro deporte…</option></select></div>
+        <div class="field"><label for="c-niv">Nivel mínimo</label><select class="input" id="c-niv" name="nivel_minimo">${NIVELES.map(n => `<option>${n}</option>`).join('')}</select></div>
+      </div>
+      <div class="field" id="c-nuevo-wrap" hidden><label for="c-nuevo">Nombre del deporte nuevo</label><input class="input" id="c-nuevo" name="nuevo_deporte" maxlength="30" placeholder="Ej. Crossminton"><span class="hint">Se añadirá a la lista de deportes de XPorte.</span><p class="err" id="err-nuevo_deporte"></p></div>
+      <div class="field"><span class="lbl">Material</span><span class="hint">Indica qué pones tú y qué tiene que traer cada participante. Si lo trae cada uno, di cuántas unidades puedes prestar.</span>
+        <div id="mat-rows" class="matedit">${matRowsHtml(materialDe(dep(def)?.nombre))}</div>
+        <button type="button" class="link" data-action="mat-add" style="align-self:flex-start">+ Añadir material</button><p class="err" id="err-material"></p></div>
+      <div class="field"><label for="c-desc">Descripción</label><textarea class="input" id="c-desc" name="descripcion" maxlength="160" placeholder="Qué vais a hacer, ritmo, material necesario…"></textarea><p class="err" id="err-descripcion"></p></div>
+      <div class="field"><label for="c-zona">Zona</label><select class="input" id="c-zona" name="zona">${ZONAS.map(z => `<option>${z}</option>`).join('')}</select></div>
+      <div class="row2">
+        <div class="field"><label for="c-fecha">Fecha</label><input class="input" type="date" id="c-fecha" name="fecha" min="${ymd(HOY)}" value="${diaRel(3)}"><p class="err" id="err-fecha"></p></div>
+        <div class="field"><label for="c-hora">Hora</label><input class="input" type="time" id="c-hora" name="hora" value="18:00"><p class="err" id="err-hora"></p></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="c-dur">Duración (min)</label><input class="input" type="number" id="c-dur" name="duracion" min="15" max="480" step="15" value="60"><p class="err" id="err-duracion"></p></div>
+        <div class="field"><label for="c-max">Máx. participantes</label><input class="input" type="number" id="c-max" name="max_participantes" min="1" max="30" value="8"><span class="hint">Sin contarte a ti. Mínimo 1 para llegar a ${MIN_PERSONAS} personas.</span><p class="err" id="err-max_participantes"></p></div>
+      </div>
+      <button class="btn btn-primary" type="submit">Publicar quedada</button>
+    </form></div></div>`;
+}
+
+function matRowHtml(m){
+  return `<div class="matrow"><div class="matrow-top"><input class="input" name="mat_nombre" value="${esc(m.nombre)}" maxlength="30" placeholder="Ej. Pelotas" aria-label="Nombre del material">
+    <button type="button" class="x-btn" data-action="mat-del" aria-label="Quitar material"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="matrow-bot"><select class="input" name="mat_modo" aria-label="Quién lo pone"><option value="org" ${m.modo==='org'?'selected':''}>Lo pongo yo</option><option value="cada" ${m.modo==='cada'?'selected':''}>Cada uno trae el suyo</option></select>
+    <label class="presta">Presto <input class="input" type="number" name="mat_presta" min="0" max="30" value="${m.presta||0}" ${m.modo==='org'?'disabled':''} aria-label="Unidades que puedes prestar"></label></div></div>`;
+}
+const matRowsHtml = lista => lista.length ? lista.map(matRowHtml).join('') : '';
+
+/* ============ Router y render ============ */
+const RUTAS = ['registro','inicio','quedadas','chats','perfil'];
+function rutaActual(){
+  let r = (location.hash || '').replace('#','');
+  if (!RUTAS.includes(r)) r = db.sesion ? 'inicio' : 'registro';
+  if (!db.sesion || !yo()) { db.sesion = null; r = 'registro'; }
+  else if (r === 'registro') r = 'inicio';
+  return r;
+}
+function go(r){ if (location.hash !== '#'+r) location.hash = r; else render(); }
+let ultimaRuta = null;
+function render(){
+  const r = rutaActual();
+  const scr = document.getElementById('screen');
+  const keep = r === ultimaRuta ? scr.scrollTop : 0;
+  const chatAbierto = r === 'chats' && ui.chat;
+  const conservarInput = chatAbierto ? (document.getElementById('chat-texto') || {}).value || '' : '';
+  const teniaFoco = document.activeElement && document.activeElement.id === 'chat-texto';
+  scr.innerHTML = {registro:renderRegistro, inicio:renderInicio, quedadas:renderQuedadas, chats:renderChats, perfil:renderPerfil}[r]();
+  scr.classList.toggle('noscroll', !!(r === 'chats' && ui.chat));
+  scr.scrollTop = keep;
+  const ms = document.getElementById('msgs');
+  if (ms) { ms.scrollTop = ms.scrollHeight; const ci = document.getElementById('chat-texto'); ci.value = conservarInput; if (teniaFoco) ci.focus(); }
+  ultimaRuta = r;
+  document.getElementById('tabbar').style.display = (r === 'registro' || (r === 'chats' && ui.chat)) ? 'none' : 'flex';
+  if (db.sesion) { const tot = chatsDe(db.sesion).reduce((s,c) => s + noLeidos(db.sesion, c.q.id_quedada), 0);
+    const b = document.getElementById('badge-chats'); b.hidden = !tot; b.textContent = tot; }
+  ['inicio','quedadas','chats','perfil'].forEach(t => {
+    const b = document.getElementById('tab-'+t);
+    if (t === r) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');
+  });
+  renderOverlay();
+}
+let overlayMode = null;
+function renderOverlay(){
+  const ov = document.getElementById('overlay');
+  if (!db.sesion) overlayMode = null;
+  ov.innerHTML = overlayMode === 'detalle' ? renderDetalle() : overlayMode === 'crear' ? renderCrear() : '';
+}
+function openDetalle(id){ ui.detalle = id; ui.confirm = null; overlayMode = 'detalle'; renderOverlay(); }
+function closeOverlay(){ overlayMode = null; ui.confirm = null; renderOverlay(); }
+function refresh(){ save(); const sc = document.querySelector('.sheet'); const st = sc ? sc.scrollTop : 0; render(); const sc2 = document.querySelector('.sheet'); if (sc2) sc2.scrollTop = st; }
+
+let toastT;
+function toast(msg, tipo){
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  const t = document.createElement('div'); t.className = 'toast' + (tipo ? ' '+tipo : ''); t.textContent = msg; t.setAttribute('role','status');
+  document.getElementById('phone').appendChild(t);
+  clearTimeout(toastT); toastT = setTimeout(() => t.remove(), 2800);
+}
+
+/* ============ Acciones ============ */
+function ganarXP(uid, qid, xp){
+  db.puntuaciones.push({id: Math.max(0,...db.puntuaciones.map(p=>p.id))+1, id_usuario:uid, id_quedada:qid, xp, fecha:ymd(HOY)});
+}
+const acciones = {
+  go: el => { if (el.dataset.tab) ui.tab = el.dataset.tab; if (el.dataset.route === 'chats') ui.chat = null; closeOverlay(); go(el.dataset.route); },
+  'abrir-chat': el => { ui.chat = Number(el.dataset.id); closeOverlay(); go('chats'); },
+  'chat-back': () => { ui.chat = null; render(); },
+  norealizada: () => { const q = quedada(ui.detalle); q.estado = 'no realizada'; ui.confirm = null;
+    sysMsg(q.id_quedada, `La quedada no se ha realizado: no se llegó al mínimo de ${MIN_PERSONAS} personas. Nadie gana XP.`);
+    toast('Quedada cerrada como no realizada. Nadie gana XP.'); refresh(); },
+  demo: () => { db.sesion = 1; save(); toast('Has entrado como Lucía Varela'); go('inicio'); },
+  tab: el => { ui.tab = el.dataset.tab; render(); },
+  'ver-deps': () => { ui.verDeps = !ui.verDeps; render(); },
+  'mat-add': () => { const c = document.getElementById('mat-rows'); c.insertAdjacentHTML('beforeend', matRowHtml({nombre:'', modo:'cada', presta:0})); c.lastElementChild.querySelector('input').focus(); },
+  'mat-del': el => el.closest('.matrow').remove(),
+  'add-dep': el => {
+    const ctx = el.dataset.ctx, inp = document.getElementById(ctx+'-nuevo-dep'), err = document.getElementById('err-nuevo-'+ctx);
+    const res = anadirDeporte(inp.value);
+    if (res.error) { err.textContent = res.error; inp.classList.add('bad'); inp.focus(); return; }
+    err.textContent = ''; inp.classList.remove('bad');
+    const id = res.dep.id_deporte;
+    if (ctx === 'reg') {
+      const cont = document.getElementById('reg-chips');
+      const marcados = [...cont.querySelectorAll('input:checked')].map(i => Number(i.value));
+      if (!marcados.includes(id)) marcados.push(id);
+      cont.innerHTML = chipsReg(marcados); inp.value = '';
+    } else {
+      if (!deportesDe(db.sesion).includes(id)) db.practica.push({id_usuario:db.sesion, id_deporte:id});
+      save(); render();
+    }
+    toast(res.nuevo ? `${res.dep.nombre} añadido a XPorte` : `${res.dep.nombre} ya estaba en la lista; lo hemos marcado`);
+  },
+  detalle: el => openDetalle(Number(el.dataset.id)),
+  crear: () => { overlayMode = 'crear'; renderOverlay(); setTimeout(() => document.getElementById('c-desc')?.focus(), 50); },
+  close: closeOverlay,
+  confirm: el => { ui.confirm = el.dataset.c || null; refresh(); },
+  apuntar: () => {
+    const q = quedada(ui.detalle);
+    if (inscritos(q).length >= q.max_participantes) { toast('La quedada ya está completa'); return; }
+    db.inscripciones.push({id_usuario:db.sesion, id_quedada:q.id_quedada, estado:'confirmada', material:{}});
+    sysMsg(q.id_quedada, `${primerNombre(db.sesion)} se ha unido al grupo.`); marcarLeido(db.sesion, q.id_quedada);
+    toast('Te has apuntado y ya estás en el chat del grupo'); refresh();
+  },
+  desapuntar: () => {
+    db.inscripciones = db.inscripciones.filter(i => !(i.id_quedada === ui.detalle && i.id_usuario === db.sesion));
+    sysMsg(ui.detalle, `${primerNombre(db.sesion)} ha salido del grupo.`);
+    toast('Ya no estás apuntado/a a esta quedada'); refresh();
+  },
+  finalizar: () => {
+    const q = quedada(ui.detalle), antes = rango(xpTotal(db.sesion)).num;
+    if (!llegaMinimo(q)) { toast(`Hacen falta al menos ${MIN_PERSONAS} personas para repartir XP`); return; }
+    q.estado = 'finalizada';
+    sysMsg(q.id_quedada, 'Quedada finalizada. Se han repartido los XP.');
+    inscritos(q).forEach(i => { i.estado = 'asistió'; ganarXP(i.id_usuario, q.id_quedada, XP_PARTICIPA); });
+    ganarXP(q.id_usuario, q.id_quedada, XP_ORGANIZA);
+    ui.confirm = null; refresh();
+    const r = rango(xpTotal(db.sesion));
+    toast(r.num > antes ? `+${XP_ORGANIZA} XP · ¡Subes a nivel ${r.num}, ${r.nombre}!` : `+${XP_ORGANIZA} XP para ti por organizar`, 'xp');
+  },
+  cancelar: () => { quedada(ui.detalle).estado = 'cancelada'; sysMsg(ui.detalle, `${primerNombre(db.sesion)} ha cancelado la quedada.`); ui.confirm = null; toast('Quedada cancelada'); refresh(); },
+  logout: () => { db.sesion = null; save(); closeOverlay(); go('registro'); },
+  reset: () => { db = seed(); save(); ui.tab = 'explorar'; ui.fDep = 'todos'; ui.fNiv = 'todos'; closeOverlay(); toast('Datos de ejemplo restablecidos'); go('registro'); }
+};
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-action]'); if (!el) return;
+  const a = el.dataset.action;
+  if (a === 'close-bg') { if (e.target === el) closeOverlay(); return; }
+  if (a === 'toggle-dep') return; // lo gestiona 'change'
+  if (acciones[a]) { e.preventDefault(); acciones[a](el); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && overlayMode) closeOverlay();
+  if (e.key === 'Enter' && e.target.dataset && e.target.dataset.add) { e.preventDefault(); acciones['add-dep'](e.target.nextElementSibling); }
+});
+
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'f-dep') { ui.fDep = t.value; render(); }
+  if (t.id === 'c-dep') { const w = document.getElementById('c-nuevo-wrap'); w.hidden = t.value !== 'nuevo'; if (!w.hidden) document.getElementById('c-nuevo').focus();
+    document.getElementById('mat-rows').innerHTML = t.value === 'nuevo' ? '' : matRowsHtml(materialDe(dep(t.value)?.nombre)); }
+  if (t.name === 'mat_modo') { const pr = t.closest('.matrow').querySelector('[name=mat_presta]'); pr.disabled = t.value === 'org'; if (pr.disabled) pr.value = 0; }
+  if (t.id === 'f-niv') { ui.fNiv = t.value; render(); }
+  if (t.dataset.action === 'toggle-dep') {
+    const id = Number(t.value), me = db.sesion;
+    if (!t.checked && deportesDe(me).length === 1) { t.checked = true; toast('Necesitas al menos un deporte'); return; }
+    if (t.checked) db.practica.push({id_usuario:me, id_deporte:id});
+    else db.practica = db.practica.filter(p => !(p.id_usuario === me && p.id_deporte === id));
+    save(); toast(t.checked ? `${dep(id).nombre} añadido a tus deportes` : `${dep(id).nombre} quitado de tus deportes`);
+  }
+  if (t.id === 'reg-foto' || t.id === 'perfil-foto') leerFoto(t);
+});
+
+let fotoRegistro = null;
+function leerFoto(input){
+  const f = input.files && input.files[0]; if (!f) return;
+  if (!f.type.startsWith('image/')) { toast('El archivo tiene que ser una imagen'); return; }
+  const rd = new FileReader();
+  rd.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const s = 240, c = document.createElement('canvas'); c.width = c.height = s;
+      const k = Math.max(s/img.width, s/img.height), w = img.width*k, h = img.height*k;
+      c.getContext('2d').drawImage(img, (s-w)/2, (s-h)/2, w, h);
+      const url = c.toDataURL('image/jpeg', .82);
+      if (input.id === 'reg-foto') { fotoRegistro = url; document.getElementById('reg-foto-prev').innerHTML = avatar({id_usuario:0,nombre:'?',foto:url},56); }
+      else { yo().foto = url; save(); render(); toast('Foto de perfil actualizada'); }
+    };
+    img.src = rd.result;
+  };
+  rd.readAsDataURL(f);
+}
+
+function mostrarErrores(form, errs){
+  form.querySelectorAll('.err').forEach(p => p.textContent = '');
+  form.querySelectorAll('.input').forEach(i => i.classList.remove('bad'));
+  Object.entries(errs).forEach(([k,msg]) => {
+    const p = document.getElementById('err-'+k); if (p) p.textContent = msg;
+    const inp = form.querySelector(`[name="${k}"]`); if (inp) inp.classList.add('bad');
+  });
+  const first = Object.keys(errs)[0];
+  if (first) { const inp = form.querySelector(`[name="${first}"]`); (inp || document.getElementById('err-'+first))?.scrollIntoView({block:'center',behavior:'smooth'}); }
+}
+
+document.addEventListener('submit', e => {
+  const f = e.target; e.preventDefault();
+  const fd = new FormData(f);
+  if (f.id === 'form-registro'){
+    const v = { nombre:(fd.get('nombre')||'').trim(), dni:(fd.get('dni')||'').trim().toUpperCase(), correo:(fd.get('correo')||'').trim().toLowerCase(),
+                telefono:(fd.get('telefono')||'').replace(/\s/g,''), fecha_nac:fd.get('fecha_nac')||'', ciudad:fd.get('ciudad'), deportes:fd.getAll('deportes').map(Number) };
+    const errs = {};
+    if (v.nombre.split(/\s+/).filter(Boolean).length < 2) errs.nombre = 'Escribe tu nombre y al menos un apellido.';
+    if (!/^(\d{8}|[XYZ]\d{7})[A-Z]$/.test(v.dni)) errs.dni = 'Formato: 8 números y una letra (o NIE: X, Y o Z + 7 números + letra).';
+    else if (db.usuarios.some(u => u.dni === v.dni)) errs.dni = 'Ya existe una cuenta con este DNI.';
+    if (!/^\d{9}$/.test(v.telefono) || !/^[6789]/.test(v.telefono)) errs.telefono = '9 cifras, empezando por 6, 7, 8 o 9.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.correo)) errs.correo = 'Escribe un correo válido, por ejemplo nombre@udc.es.';
+    else if (db.usuarios.some(u => u.correo === v.correo)) errs.correo = 'Este correo ya está registrado. Entra con él más abajo.';
+    if (!v.fecha_nac) errs.fecha_nac = 'Indica tu fecha de nacimiento.';
+    else if (edad(v.fecha_nac) < 16) errs.fecha_nac = 'Debes tener al menos 16 años.';
+    if (!v.deportes.length) errs.deportes = 'Elige al menos un deporte.';
+    mostrarErrores(f, errs);
+    if (Object.keys(errs).length) return;
+    const id = Math.max(...db.usuarios.map(u => u.id_usuario)) + 1;
+    db.usuarios.push({id_usuario:id, dni:v.dni, nombre:v.nombre, correo:v.correo, foto:fotoRegistro, fecha_nac:v.fecha_nac, ciudad:v.ciudad, telefono:v.telefono});
+    v.deportes.forEach(d => db.practica.push({id_usuario:id, id_deporte:d}));
+    db.sesion = id; fotoRegistro = null; save();
+    toast(`¡Bienvenido/a a XPorte, ${v.nombre.split(' ')[0]}!`, 'xp'); go('inicio');
+  }
+  if (f.id === 'form-login'){
+    const c = (fd.get('correo')||'').trim().toLowerCase();
+    const u = db.usuarios.find(x => x.correo === c);
+    if (!u) { mostrarErrores(f, {login:'No hay ninguna cuenta con ese correo. Prueba con lucia.varela@udc.es o crea una cuenta.'}); return; }
+    db.sesion = u.id_usuario; save(); toast(`Hola de nuevo, ${u.nombre.split(' ')[0]}`); go('inicio');
+  }
+  if (f.id === 'form-chat'){
+    const texto = (fd.get('texto') || '').trim(); if (!texto) return;
+    const qid = ui.chat, me = db.sesion;
+    postMsg(qid, me, texto); marcarLeido(me, qid);
+    document.getElementById('chat-texto').value = '';
+    save(); render(); document.getElementById('chat-texto')?.focus();
+    simularRespuesta(qid, texto);
+    return;
+  }
+  if (f.id === 'form-mat'){
+    const q = quedada(ui.detalle), mat = {};
+    matPorTraer(q).forEach(m => { mat[m.id] = fd.get('m-'+m.id) || 'tengo'; });
+    let ins = db.inscripciones.find(i => i.id_quedada === q.id_quedada && i.id_usuario === db.sesion);
+    if (ins) { ins.material = mat; toast('Material actualizado'); }
+    else {
+      if (inscritos(q).length >= q.max_participantes) { toast('La quedada ya está completa'); return; }
+      db.inscripciones.push({id_usuario:db.sesion, id_quedada:q.id_quedada, estado:'confirmada', material:mat});
+      sysMsg(q.id_quedada, `${primerNombre(db.sesion)} se ha unido al grupo.`); marcarLeido(db.sesion, q.id_quedada);
+      toast('Te has apuntado y ya estás en el chat del grupo');
+    }
+    ui.confirm = null; refresh(); return;
+  }
+  if (f.id === 'form-crear'){
+    const esNuevo = fd.get('id_deporte') === 'nuevo';
+    const v = { id_deporte:Number(fd.get('id_deporte')), nivel_minimo:fd.get('nivel_minimo'), descripcion:(fd.get('descripcion')||'').trim(), zona:fd.get('zona'),
+                fecha:fd.get('fecha'), hora:fd.get('hora'), duracion:Number(fd.get('duracion')), max_participantes:Number(fd.get('max_participantes')) };
+    const errs = {};
+    if (esNuevo) { const nv = validarNombreDeporte(fd.get('nuevo_deporte')); if (nv.error) errs.nuevo_deporte = nv.error; }
+    if (v.descripcion.length < 10) errs.descripcion = 'Cuenta un poco más (mínimo 10 caracteres).';
+    if (!v.fecha) errs.fecha = 'Elige una fecha.'; else if (v.fecha < ymd(HOY)) errs.fecha = 'La fecha no puede ser anterior a hoy.';
+    if (!v.hora) errs.hora = 'Elige una hora.';
+    if (!(v.duracion >= 15 && v.duracion <= 480)) errs.duracion = 'Entre 15 y 480 minutos.';
+    if (!(Number.isInteger(v.max_participantes) && v.max_participantes >= 1 && v.max_participantes <= 30)) errs.max_participantes = 'Entre 1 y 30 personas.';
+    const nombres = fd.getAll('mat_nombre'), modos = fd.getAll('mat_modo');
+    const prestas = [...f.querySelectorAll('[name=mat_presta]')].map(i => Number(i.value) || 0);
+    const material = [];
+    nombres.forEach((nm,k) => { nm = nm.trim(); if (!nm) return;
+      material.push({id:material.length+1, nombre:nm.charAt(0).toUpperCase()+nm.slice(1), modo:modos[k], presta: modos[k]==='cada' ? Math.max(0, Math.min(30, Math.round(prestas[k]))) : 0}); });
+    if (new Set(material.map(m => norm(m.nombre))).size !== material.length) errs.material = 'Hay material repetido en la lista.';
+    mostrarErrores(f, errs);
+    if (Object.keys(errs).length) return;
+    v.material = material;
+    if (esNuevo) { const res = anadirDeporte(fd.get('nuevo_deporte')); v.id_deporte = res.dep.id_deporte;
+      if (!deportesDe(db.sesion).includes(v.id_deporte)) db.practica.push({id_usuario:db.sesion, id_deporte:v.id_deporte}); }
+    const id = Math.max(...db.quedadas.map(q => q.id_quedada)) + 1;
+    db.quedadas.push({id_quedada:id, ...v, estado:'abierta', id_usuario:db.sesion});
+    sysMsg(id, `${primerNombre(db.sesion)} ha creado la quedada y el chat del grupo.`); marcarLeido(db.sesion, id);
+    save(); ui.tab = 'organizo';
+    if (rutaActual() !== 'quedadas') go('quedadas'); else render();
+    openDetalle(id); toast('Quedada publicada. Ya tienes su chat en Chats.');
+  }
+});
+
+/* Respuestas simuladas para que el prototipo parezca vivo */
+const RESPUESTAS = ['¡Perfecto! Allí estaré.','Genial, gracias por avisar 👍','Yo llego unos 5 minutos antes.','¿Quedamos en la entrada?','Me apunto la hora, nos vemos.','Si alguien necesita algo de material que lo diga por aquí.','¡Qué ganas!'];
+let respT;
+function simularRespuesta(qid, texto){
+  const q = quedada(qid); const otros = miembros(q).filter(u => u !== db.sesion);
+  if (!otros.length) return;
+  const uid = otros[Math.floor(Math.random()*otros.length)];
+  clearTimeout(respT);
+  respT = setTimeout(() => {
+    ui.escribiendo = {qid, uid}; if (ui.chat === qid && rutaActual() === 'chats') render();
+    respT = setTimeout(() => {
+      ui.escribiendo = null;
+      let r = RESPUESTAS[Math.floor(Math.random()*RESPUESTAS.length)];
+      if (/\?\s*$/.test(texto)) r = ['Sí, sin problema.','Por mí bien.','Creo que sí, lo confirmo en un rato.'][Math.floor(Math.random()*3)];
+      postMsg(qid, uid, r);
+      if (ui.chat === qid && rutaActual() === 'chats') marcarLeido(db.sesion, qid);
+      save(); render();
+    }, 1400);
+  }, 900);
+}
+
+window.addEventListener('hashchange', render);
+render();
+</script>
+</body>
+</html>
