@@ -289,6 +289,17 @@ textarea.input{resize:vertical;min-height:72px}
 .toast.xp{background:var(--xp);color:var(--navy-deep)}
 
 .foot-space{height:24px}
+.toast.err{background:var(--danger);color:#fff}
+body.ocupado, body.ocupado *{cursor:progress!important}
+.boot{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:32px;background:var(--navy);color:#fff}
+.boot h2{font-family:var(--display);font-size:26px;margin:0;text-wrap:balance}
+.boot p{margin:0;color:#c9d8ea;max-width:30ch}
+.boot-ico{width:56px;height:56px;border-radius:50%;background:var(--danger);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:32px;font-weight:800}
+.spinner{width:48px;height:48px;border-radius:50%;border:5px solid rgba(255,255,255,.2);border-top-color:var(--xp);animation:giro 0.9s linear infinite}
+@keyframes giro{to{transform:rotate(360deg)}}
+.dbnote{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;color:var(--muted);margin:2px 0 0}
+.dbdot{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px #d5efe3}
+
 
 @keyframes fade{from{opacity:0}to{opacity:1}}
 @keyframes up{from{transform:translate(var(--tx,0),24px);opacity:.4}to{transform:translate(var(--tx,0),0);opacity:1}}
@@ -319,31 +330,8 @@ const XP_ORGANIZA = 80;
 const NIVELES = ['Principiante','Intermedio','Avanzado'];
 const CIUDADES = ['A Coruña','Arteixo','Culleredo','Oleiros','Ferrol','Santiago de Compostela','Lugo','Vigo'];
 const ZONAS = ['Paseo Marítimo','Riazor','Orzán','Santa Margarita','Campus de Elviña','Monte San Pedro','Torre de Hércules','Los Rosales','Matogrande','Bastiagueiro'];
-const DEPORTES_BASE = [
-  {id_deporte:1, nombre:'Running',     color:'#e4572e'},
-  {id_deporte:2, nombre:'Pádel',       color:'#2a9d8f'},
-  {id_deporte:3, nombre:'Fútbol 7',    color:'#3a7d44'},
-  {id_deporte:4, nombre:'Baloncesto',  color:'#d17a22'},
-  {id_deporte:5, nombre:'Surf',        color:'#1d7fb8'},
-  {id_deporte:6, nombre:'Ciclismo',    color:'#8e4cc4'},
-  {id_deporte:7, nombre:'Vóley playa', color:'#c9a227'},
-  {id_deporte:8, nombre:'Escalada',    color:'#7a5c43'},
-  {id_deporte:9, nombre:'Natación',    color:'#2c8fd6'},
-  {id_deporte:10,nombre:'Senderismo',  color:'#5c8a3a'},
-  {id_deporte:11,nombre:'Tenis',       color:'#9bb51f'},
-  {id_deporte:12,nombre:'Balonmano',   color:'#b8336a'},
-  {id_deporte:13,nombre:'Hockey patines', color:'#0f7c7c'},
-  {id_deporte:14,nombre:'Remo',        color:'#3b5ba5'},
-  {id_deporte:15,nombre:'Piragüismo',  color:'#e07a5f'},
-  {id_deporte:16,nombre:'Yoga',        color:'#a05fb3'},
-  {id_deporte:17,nombre:'Entrenamiento funcional', color:'#d64933'},
-  {id_deporte:18,nombre:'Bádminton',   color:'#4f9d69'},
-  {id_deporte:19,nombre:'Triatlón',    color:'#2b6f9e'},
-  {id_deporte:20,nombre:'Skate',       color:'#6d6875'}
-];
 const RANGOS = [{n:'Novato',min:0},{n:'Activo',min:300},{n:'Deportista',min:700},{n:'Atleta',min:1200},{n:'Élite',min:2000}];
 const AV_COLORS = ['#0b3f70','#e4572e','#2a9d8f','#8e4cc4','#d17a22','#1d7fb8','#3a7d44','#c23b35'];
-const STORE_KEY = 'xporte-prototipo-v5';
 const MIN_PERSONAS = 2; // incluido quien organiza
 /* Material por defecto según deporte. modo 'org' = lo pone el organizador; 'cada' = cada participante trae el suyo (presta = unidades que presta el organizador) */
 const MATERIAL_DEF = {
@@ -393,107 +381,78 @@ function validarNombreDeporte(txt){
   if (!/^[\p{L}0-9 '\-]+$/u.test(nombre)) return {error:'Usa solo letras, números, espacios y guiones.'};
   return {nombre: nombre.charAt(0).toUpperCase() + nombre.slice(1)};
 }
-function anadirDeporte(txt){
-  const v = validarNombreDeporte(txt); if (v.error) return v;
-  const ya = db.deportes.find(d => norm(d.nombre) === norm(v.nombre));
-  if (ya) return {dep:ya, nuevo:false};
-  const id = Math.max(...db.deportes.map(d => d.id_deporte)) + 1;
-  const d = {id_deporte:id, nombre:v.nombre, color:DEP_COLORS[id % DEP_COLORS.length], creado_por:db.sesion || null};
-  db.deportes.push(d); save();
-  return {dep:d, nuevo:true};
-}
 const chip = (d, checked, attr) => `<label class="chip"><input type="checkbox" ${attr} value="${d.id_deporte}" ${checked?'checked':''}><span><i class="dot" style="background:${d.color};margin:0"></i>${esc(d.nombre)}</span></label>`;
 const chipsReg = checked => deportesOrd().map(d => chip(d, checked.includes(d.id_deporte), 'name="deportes"')).join('');
 const addSport = ctx => `<div class="addsport"><input class="input" id="${ctx}-nuevo-dep" maxlength="30" placeholder="¿No está tu deporte? Escríbelo aquí" aria-label="Nombre del deporte nuevo" data-add="${ctx}"><button type="button" class="btn btn-ghost btn-sm" data-action="add-dep" data-ctx="${ctx}">Añadir</button></div><p class="err" id="err-nuevo-${ctx}"></p>`;
 const durTxt = m => m < 60 ? m+' min' : (m%60 ? Math.floor(m/60)+' h '+(m%60)+' min' : (m/60)+' h');
 
-/* ============ Datos de ejemplo ============ */
-function seed(){
-  const usuarios = [
-    {id_usuario:1, dni:dni(34512876), nombre:'Lucía Varela',    correo:'lucia.varela@udc.es',   foto:null, fecha_nac:'2004-03-14', ciudad:'A Coruña', telefono:'612345678'},
-    {id_usuario:2, dni:dni(47829301), nombre:'Martín Pazos',    correo:'martin.pazos@udc.es',   foto:null, fecha_nac:'2003-07-22', ciudad:'A Coruña', telefono:'622981144'},
-    {id_usuario:3, dni:dni(53901247), nombre:'Andrea Souto',    correo:'andrea.souto@gmail.com',foto:null, fecha_nac:'1998-11-02', ciudad:'Oleiros',  telefono:'633450912'},
-    {id_usuario:4, dni:dni(32106598), nombre:'Diego Rial',      correo:'diego.rial@gmail.com',  foto:null, fecha_nac:'1995-01-30', ciudad:'A Coruña', telefono:'644120087'},
-    {id_usuario:5, dni:dni(78450123), nombre:'Noa Castro',      correo:'noa.castro@udc.es',     foto:null, fecha_nac:'2005-05-09', ciudad:'Arteixo',  telefono:'655873201'},
-    {id_usuario:6, dni:dni(46018832), nombre:'Brais Otero',     correo:'brais.otero@gmail.com', foto:null, fecha_nac:'2002-09-17', ciudad:'A Coruña', telefono:'666019283'},
-    {id_usuario:7, dni:dni(39774510), nombre:'Carla Méndez',    correo:'carla.mendez@gmail.com',foto:null, fecha_nac:'1999-12-05', ciudad:'Culleredo',telefono:'677340156'},
-    {id_usuario:8, dni:dni(50213968), nombre:'Iago Fernández',  correo:'iago.fdez@udc.es',      foto:null, fecha_nac:'2001-04-27', ciudad:'A Coruña', telefono:'688905432'}
-  ];
-  const practicaMap = {1:[1,2,5,16],2:[3,4,1,12],3:[2,7,11,18],4:[6,10,8,19],5:[5,9,15,14],6:[4,3,13,17],7:[1,10,16,17],8:[8,2,20,11]};
-  const practica = [];
-  Object.entries(practicaMap).forEach(([u,ds]) => ds.forEach(d => practica.push({id_usuario:+u, id_deporte:d})));
+/* ============ Conexión con la base de datos (Supabase) ============ */
+// Datos públicos del proyecto (la clave "publishable" está pensada para ir dentro de la app)
+const SUPABASE_URL = 'https://hkhxbtngtbbyambwpguf.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_sYQVzfcqsMIPlXtmV9AOEQ_n-vu8J56';
+const LOCAL_KEY = 'xporte-sesion-v1';   // en el móvil solo se guarda quién ha iniciado sesión y qué mensajes ha leído
 
-  const Q = (id,dp,org,desc,niv,zona,max,off,hora,dur,estado,insc,asist) => ({q:{id_quedada:id,id_deporte:dp,id_usuario:org,descripcion:desc,nivel_minimo:niv,zona,max_participantes:max,fecha:diaRel(off),hora,duracion:dur,estado},insc,asist:!!asist});
-  const lista = [
-    Q(1, 1,7,'Rodaje suave por el Paseo Marítimo hasta la Torre. Ritmo cómodo, unos 6:00 min/km.','Principiante','Paseo Marítimo',12, 1,'08:00',60,'abierta',[2]),
-    Q(2, 2,3,'Partido de dobles. Buscamos a una persona más para completar la pista.','Intermedio','Santa Margarita',3, 2,'19:30',90,'abierta',[8]),
-    Q(3, 5,5,'Sesión de mañana con olas pequeñas, ideal para quien está empezando.','Principiante','Bastiagueiro',6, 3,'10:00',120,'abierta',[1]),
-    Q(4, 3,6,'Pachanga en las pistas del campus. Faltan jugadores para dos equipos.','Intermedio','Campus de Elviña',13, 2,'18:00',90,'abierta',[2,8]),
-    Q(5, 4,2,'3x3 en las canchas del paseo. Partidos a 21 puntos.','Intermedio','Riazor',5, 4,'17:00',60,'abierta',[6,8,4,3,7]),
-    Q(6, 6,4,'Ruta de 45 km por la costa hasta Sada y vuelta. Llevad cámara de repuesto.','Avanzado','Matogrande',8, 5,'09:30',180,'abierta',[8]),
-    Q(7,10,7,'Subida al Monte San Pedro y vuelta por el paseo. Paramos en el mirador.','Principiante','Monte San Pedro',15, 6,'11:00',150,'abierta',[4,5]),
-    Q(8, 1,1,'Series en la pista de atletismo: 6 x 800 m con 2 min de recuperación.','Intermedio','Campus de Elviña',8, 7,'19:00',75,'abierta',[2,7]),
-    Q(9, 8,8,'Búlder en rocódromo. Hay pies de gato de sobra para quien venga nuevo.','Principiante','Los Rosales',6, 8,'18:30',120,'abierta',[4]),
-    Q(15,16,7,'Yoga al aire libre frente al mar. Trae tu esterilla y algo de abrigo.','Principiante','Paseo Marítimo',12, 2,'09:00',60,'abierta',[5,3]),
-    Q(16,11,3,'Peloteo y partido a un set en las pistas municipales.','Intermedio','Santa Margarita',3, 3,'18:00',90,'abierta',[8]),
-    Q(17,15,5,'Salida en kayak por la ría de O Burgo. Ponemos chaleco y pala.','Principiante','Los Rosales',8, 4,'10:30',120,'abierta',[]),
-    Q(18,17,6,'Circuito funcional por estaciones: kettlebell, cuerdas y saltos.','Intermedio','Campus de Elviña',10, 5,'19:30',60,'abierta',[7,2]),
-    Q(19,13,6,'Pachanga de hockey en el polideportivo. Imprescindible saber patinar.','Avanzado','Riazor',9, 6,'20:00',90,'abierta',[]),
-    Q(20,12,2,'Partido de balonmano mixto. Faltan dos jugadores por equipo.','Intermedio','Campus de Elviña',13, 9,'18:00',90,'abierta',[6]),
-    Q(21,16,1,'Yoga suave para estirar después de los exámenes. Nivel tranquilo.','Principiante','Paseo Marítimo',10, 10,'19:00',60,'abierta',[]),
-    Q(10,7,3,'Vóley 2x2 en la arena. Suspendida por temporal.','Intermedio','Orzán',8, 1,'12:00',90,'cancelada',[5]),
-    Q(11,2,3,'Americano de pádel: rotamos parejas cada 20 minutos.','Intermedio','Santa Margarita',7,-9,'18:00',120,'finalizada',[1,8],true),
-    Q(12,1,1,'Tirada larga de domingo, 14 km por la costa.','Intermedio','Paseo Marítimo',10,-5,'09:00',90,'finalizada',[7,2],true),
-    Q(13,5,5,'Surf al atardecer en Bastiagueiro.','Principiante','Bastiagueiro',6,-2,'17:00',90,'finalizada',[1],true),
-    Q(14,10,7,'Ruta circular por el litoral de Oleiros.','Principiante','Bastiagueiro',15,-14,'10:30',180,'finalizada',[1,4],true)
-  ];
-  const quedadas = [], inscripciones = [], puntuaciones = [];
-  let pid = 1;
-  lista.forEach(({q,insc,asist}) => {
-    quedadas.push(q);
-    q.material = materialDe(DEPORTES_BASE.find(d => d.id_deporte === q.id_deporte).nombre);
-    insc.forEach((u,k) => {
-      const mat = {}; q.material.filter(m => m.modo === 'cada').forEach((m,j) => { mat[m.id] = (u + j + k) % 3 === 0 ? 'necesito' : 'tengo'; });
-      inscripciones.push({id_usuario:u, id_quedada:q.id_quedada, estado: asist ? 'asistió' : 'confirmada', material:mat});
-    });
-    if (q.estado === 'finalizada'){
-      puntuaciones.push({id:pid++, id_usuario:q.id_usuario, id_quedada:q.id_quedada, xp:XP_ORGANIZA, fecha:q.fecha});
-      insc.forEach(u => puntuaciones.push({id:pid++, id_usuario:u, id_quedada:q.id_quedada, xp:XP_PARTICIPA, fecha:q.fecha}));
-    }
-  });
-  // Chats: uno por quedada. Miembros = organizador + inscritos.
-  const T = (dias,h,m) => { const d = new Date(HOY); d.setDate(d.getDate()+dias); d.setHours(h,m,0,0); return d.getTime(); };
-  const nom = id => usuarios.find(u => u.id_usuario === id).nombre.split(' ')[0];
-  const mensajes = []; let mid = 1;
-  const M = (qid, uid, ts, texto) => mensajes.push({id:mid++, id_quedada:qid, id_usuario:uid, ts, texto});
-  lista.forEach(({q,insc}) => {
-    const off = Math.round((parseYmd(q.fecha) - HOY) / 864e5);
-    const base = Math.min(off, 0) - 4;
-    M(q.id_quedada, null, T(base,10,0), `${nom(q.id_usuario)} ha creado la quedada y el chat del grupo.`);
-    insc.forEach((u,k) => M(q.id_quedada, null, T(base,11+k,k*7), `${nom(u)} se ha unido al grupo.`));
-    if (q.estado === 'cancelada') M(q.id_quedada, null, T(-1,9,0), `${nom(q.id_usuario)} ha cancelado la quedada.`);
-    if (q.estado === 'finalizada') M(q.id_quedada, null, T(off,22,0), 'Quedada finalizada. Se han repartido los XP.');
-  });
-  M(3,5,T(-1,20,15),'¡Hola Lucía! El parte dice olas de medio metro, perfecto para empezar.');
-  M(3,5,T(0,9,2),'Llevo dos tablas de espuma, si necesitas una me dices.');
-  M(8,2,T(-1,18,40),'¿Las series son a ritmo de 5k o algo más suave?');
-  M(8,1,T(-1,19,5),'A ritmo de 5k más o menos, con 2 min de trote entre series.');
-  M(8,7,T(0,8,30),'Yo llevo cronómetro y conos 👍');
-  M(2,3,T(-1,21,0),'Iago, ¿te viene bien que juguemos tú y yo contra la pareja que entre?');
-  M(2,8,T(-1,21,12),'Perfecto. Yo llevo una pala de más por si alguien la necesita.');
-  M(12,7,T(-5,12,0),'¡Qué buena tirada! Repetimos pronto.');
-  M(13,5,T(-2,19,30),'Gracias por venir, ¡el agua estaba genial!');
-  mensajes.sort((a,b) => a.ts - b.ts);
-  const leidos = {1:{}};
-  lista.forEach(({q}) => { leidos[1][q.id_quedada] = Date.now(); });
-  leidos[1][3] = T(-1,0,0); leidos[1][8] = T(-1,19,5);
-  return {deportes: DEPORTES_BASE.map(d => ({...d})), usuarios, practica, quedadas, inscripciones, puntuaciones, mensajes, leidos, sesion:null};
+// Llamada a la API REST de Supabase (PostgREST)
+async function api(method, tabla, {query = '', body = null, devolver = false} = {}){
+  const headers = {apikey: SUPABASE_KEY, 'Content-Type': 'application/json'};
+  if (SUPABASE_KEY.startsWith('eyJ')) headers.Authorization = 'Bearer ' + SUPABASE_KEY;   // claves "anon" antiguas
+  if (devolver) headers.Prefer = 'return=representation';
+  let res;
+  try {
+    res = await fetch(`${SUPABASE_URL}/rest/v1/${tabla}${query ? '?' + query : ''}`,
+                      {method, headers, body: body === null ? undefined : JSON.stringify(body), cache: 'no-store'});
+  } catch(e) { throw new Error('No hay conexión con la base de datos. Revisa internet.'); }
+  if (!res.ok) {
+    let info = {}; try { info = await res.json(); } catch(e) {}
+    const err = new Error(info.message || `Error ${res.status} de la base de datos`);
+    err.code = info.code; err.status = res.status; throw err;
+  }
+  const txt = await res.text();
+  return txt ? JSON.parse(txt) : null;
 }
+const leer      = (t, q = '')     => api('GET', t, {query: 'select=*' + (q ? '&' + q : '')});
+const insertar  = (t, body)       => api('POST', t, {body, devolver: true});
+const modificar = (t, filtro, b)  => api('PATCH', t, {query: filtro, body: b});
+const borrar    = (t, filtro)     => api('DELETE', t, {query: filtro});
 
-let db;
-try { db = JSON.parse(localStorage.getItem(STORE_KEY)) || seed(); } catch(e){ db = seed(); }
-const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); } catch(e){} };
+let local = {sesion: null, leidos: {}};
+try { Object.assign(local, JSON.parse(localStorage.getItem(LOCAL_KEY)) || {}); } catch(e) {}
+let db = {deportes: [], usuarios: [], practica: [], quedadas: [], inscripciones: [], puntuaciones: [], mensajes: [],
+          leidos: local.leidos || {}, sesion: local.sesion || null};
+const save = () => { try { localStorage.setItem(LOCAL_KEY, JSON.stringify({sesion: db.sesion, leidos: db.leidos})); } catch(e) {} };
 const ui = { tab:'explorar', fDep:'todos', fNiv:'todos', detalle:null, confirm:null };
+const estadoConexion = { cargado: false, error: null, firma: '' };
+
+const fechaTxt = v => String(v ?? '').slice(0, 10);
+const tsDe = v => Date.parse(String(v).replace(/(\.\d{3})\d+/, '$1'));
+
+// Descarga todas las tablas y las traduce al formato que usa la app
+async function recargar(){
+  const [dep_, usu, pra, que, sea, pun, men] = await Promise.all([
+    leer('deporte', 'order=id_deporte'), leer('usuario', 'order=id_usuario'), leer('practica'),
+    leer('quedada', 'order=id_quedada'), leer('se_apunta'), leer('puntuacion'),
+    leer('mensajeria', 'order=fecha_hora,id_mensaje')
+  ]);
+  const nuevo = {
+    deportes: dep_.map(x => ({id_deporte:x.id_deporte, nombre:x.nombre, color:x.color || '#0b3f70'})),
+    usuarios: usu.map(x => ({id_usuario:x.id_usuario, dni:x.dni, nombre:x.nombre, correo:x.correo, foto:x.foto_perfil,
+                             fecha_nac:fechaTxt(x.fecha_nacimiento), ciudad:x.ciudad, telefono:x.telefono})),
+    practica: pra.map(x => ({id_usuario:x.id_usuario, id_deporte:x.id_deporte})),
+    quedadas: que.map(x => ({id_quedada:x.id_quedada, descripcion:x.descripcion, nivel_minimo:x.nivel_minimo, zona:x.zona,
+                             max_participantes:x.max_participantes, material:Array.isArray(x.material_necesario) ? x.material_necesario : [],
+                             id_deporte:x.id_deporte, fecha:fechaTxt(x.fecha), hora:String(x.hora).slice(0,5), duracion:x.duracion,
+                             estado:x.estado, id_usuario:x.id_usuario})),
+    inscripciones: sea.map(x => ({id_usuario:x.id_usuario, id_quedada:x.id_quedada, estado:x.estado, material:x.material || {}})),
+    puntuaciones: pun.map((x,i) => ({id:i+1, id_usuario:x.id_usuario, id_quedada:x.id_quedada, xp:x.xp, fecha:fechaTxt(x.fecha)})),
+    mensajes: men.map(x => ({id:x.id_mensaje, id_quedada:x.id_quedada, id_usuario:x.id_usuario, texto:x.texto, ts:tsDe(x.fecha_hora)}))
+  };
+  const firma = JSON.stringify(nuevo);
+  const cambio = firma !== estadoConexion.firma;
+  estadoConexion.firma = firma;
+  Object.assign(db, nuevo);
+  estadoConexion.cargado = true; estadoConexion.error = null;
+  return cambio;
+}
 
 /* ============ Consultas ============ */
 const yo = () => db.usuarios.find(u => u.id_usuario === db.sesion);
@@ -528,7 +487,7 @@ function noLeidos(uid, qid){
 function marcarLeido(uid, qid){ db.leidos[uid] = db.leidos[uid] || {}; db.leidos[uid][qid] = Date.now(); }
 function postMsg(qid, uid, texto){ db.mensajes.push({id: Math.max(0,...db.mensajes.map(m => m.id))+1, id_quedada:qid, id_usuario:uid, ts:Date.now(), texto}); }
 const sysMsg = (qid, texto) => postMsg(qid, null, texto);
-const primerNombre = uid => usuario(uid).nombre.split(' ')[0];
+const primerNombre = uid => ((usuario(uid) || {}).nombre || 'Alguien').split(' ')[0];
 const chatsDe = uid => db.quedadas.filter(q => esMiembro(q,uid))
   .map(q => ({q, ult: msgsDe(q.id_quedada).slice(-1)[0]}))
   .sort((a,b) => (b.ult ? b.ult.ts : 0) - (a.ult ? a.ult.ts : 0));
@@ -748,7 +707,8 @@ function renderPerfil(){
     </section>
     <section class="section" style="margin-bottom:24px">
       <button class="btn btn-ghost" data-action="logout">Cerrar sesión</button>
-      <button class="btn btn-danger" data-action="reset">Restablecer datos de ejemplo</button>
+      <button class="btn btn-ghost" data-action="recargar">Actualizar datos</button>
+      <p class="dbnote"><span class="dbdot"></span>Datos guardados en la base de datos de XPorte (Supabase)</p>
     </section>
   </div>`;
 }
@@ -940,6 +900,14 @@ function rutaActual(){
 function go(r){ if (location.hash !== '#'+r) location.hash = r; else render(); }
 let ultimaRuta = null;
 function render(){
+  if (!estadoConexion.cargado) {
+    document.getElementById('tabbar').style.display = 'none';
+    document.getElementById('overlay').innerHTML = '';
+    document.getElementById('screen').innerHTML = estadoConexion.error
+      ? `<div class="boot"><div class="boot-ico err">!</div><h2>No se puede conectar con la base de datos</h2><p>${esc(estadoConexion.error)}</p><button class="btn btn-primary" data-action="reintentar" style="width:auto">Reintentar</button></div>`
+      : `<div class="boot"><div class="spinner" aria-hidden="true"></div><h2>Conectando con la base de datos…</h2><p>Cargando usuarios, quedadas y chats desde Supabase.</p></div>`;
+    return;
+  }
   const r = rutaActual();
   const scr = document.getElementById('screen');
   const keep = r === ultimaRuta ? scr.scrollTop : 0;
@@ -979,25 +947,81 @@ function toast(msg, tipo){
   clearTimeout(toastT); toastT = setTimeout(() => t.remove(), 2800);
 }
 
-/* ============ Acciones ============ */
-function ganarXP(uid, qid, xp){
-  db.puntuaciones.push({id: Math.max(0,...db.puntuaciones.map(p=>p.id))+1, id_usuario:uid, id_quedada:qid, xp, fecha:ymd(HOY)});
+/* ============ Acciones (todas guardan en la base de datos) ============ */
+let ocupado = false;
+// Ejecuta una operación contra la base de datos, recarga los datos y repinta la pantalla
+async function guardar(fn, {ok, tipo, despues} = {}){
+  if (ocupado) { toast('Guardando, espera un momento…'); return false; }
+  ocupado = true; document.body.classList.add('ocupado');
+  try {
+    await fn();
+    await recargar();
+    if (despues) despues();
+    refresh();
+    if (ok) toast(typeof ok === 'function' ? ok() : ok, tipo);
+    return true;
+  } catch(e) {
+    console.error(e);
+    toast('No se ha podido guardar: ' + e.message, 'err');
+    try { await recargar(); refresh(); } catch(_) {}
+    return false;
+  } finally { ocupado = false; document.body.classList.remove('ocupado'); }
 }
+const sysMsgBD = (qid, texto) => insertar('mensajeria', {id_usuario: null, id_quedada: qid, texto});
+const filtroIns = (uid, qid) => `id_usuario=eq.${uid}&id_quedada=eq.${qid}`;
+
+// Añade un deporte nuevo a la tabla DEPORTE (o devuelve el que ya existe)
+async function anadirDeporte(txt){
+  const v = validarNombreDeporte(txt); if (v.error) return v;
+  const ya = db.deportes.find(d => norm(d.nombre) === norm(v.nombre));
+  if (ya) return {dep: ya, nuevo: false};
+  try {
+    const [fila] = await insertar('deporte', {nombre: v.nombre, color: DEP_COLORS[db.deportes.length % DEP_COLORS.length]});
+    await recargar();
+    return {dep: dep(fila.id_deporte), nuevo: true};
+  } catch(e) {
+    if (e.code === '23505') { await recargar(); const d = db.deportes.find(x => norm(x.nombre) === norm(v.nombre)); if (d) return {dep: d, nuevo: false}; }
+    return {error: 'No se ha podido guardar el deporte: ' + e.message};
+  }
+}
+
+async function unirse(q, mat){
+  await recargar();
+  const qa = quedada(q.id_quedada);
+  if (!qa || qa.estado !== 'abierta') throw new Error('la quedada ya no está abierta');
+  if (inscritos(qa).length >= qa.max_participantes) throw new Error('la quedada ya está completa');
+  await insertar('se_apunta', {id_usuario: db.sesion, id_quedada: q.id_quedada, estado: 'confirmada', material: mat});
+  await sysMsgBD(q.id_quedada, `${primerNombre(db.sesion)} se ha unido al grupo.`);
+  marcarLeido(db.sesion, q.id_quedada); save();
+}
+
 const acciones = {
   go: el => { if (el.dataset.tab) ui.tab = el.dataset.tab; if (el.dataset.route === 'chats') ui.chat = null; closeOverlay(); go(el.dataset.route); },
   'abrir-chat': el => { ui.chat = Number(el.dataset.id); closeOverlay(); go('chats'); },
   'chat-back': () => { ui.chat = null; render(); },
-  norealizada: () => { const q = quedada(ui.detalle); q.estado = 'no realizada'; ui.confirm = null;
-    sysMsg(q.id_quedada, `La quedada no se ha realizado: no se llegó al mínimo de ${MIN_PERSONAS} personas. Nadie gana XP.`);
-    toast('Quedada cerrada como no realizada. Nadie gana XP.'); refresh(); },
-  demo: () => { db.sesion = 1; save(); toast('Has entrado como Lucía Varela'); go('inicio'); },
+  reintentar: () => arrancar(),
+  recargar: async () => { try { await recargar(); refresh(); toast('Datos actualizados desde la base de datos'); } catch(e) { toast(e.message, 'err'); } },
+  norealizada: () => { const id = ui.detalle; ui.confirm = null;
+    guardar(async () => {
+      await modificar('quedada', `id_quedada=eq.${id}`, {estado: 'no realizada'});
+      await sysMsgBD(id, `La quedada no se ha realizado: no se llegó al mínimo de ${MIN_PERSONAS} personas. Nadie gana XP.`);
+    }, {ok: 'Quedada cerrada como no realizada. Nadie gana XP.'}); },
+  demo: async () => {
+    try { await recargar(); } catch(e) { toast(e.message, 'err'); return; }
+    const u = db.usuarios.find(x => x.correo === 'lucia.varela@udc.es') || db.usuarios[0];
+    if (!u) { toast('Todavía no hay usuarios en la base de datos. Crea una cuenta.', 'err'); return; }
+    db.sesion = u.id_usuario; save(); toast(`Has entrado como ${u.nombre}`); go('inicio');
+  },
   tab: el => { ui.tab = el.dataset.tab; render(); },
   'ver-deps': () => { ui.verDeps = !ui.verDeps; render(); },
   'mat-add': () => { const c = document.getElementById('mat-rows'); c.insertAdjacentHTML('beforeend', matRowHtml({nombre:'', modo:'cada', presta:0})); c.lastElementChild.querySelector('input').focus(); },
   'mat-del': el => el.closest('.matrow').remove(),
-  'add-dep': el => {
+  'add-dep': async el => {
+    if (ocupado) return;
     const ctx = el.dataset.ctx, inp = document.getElementById(ctx+'-nuevo-dep'), err = document.getElementById('err-nuevo-'+ctx);
-    const res = anadirDeporte(inp.value);
+    ocupado = true;
+    const res = await anadirDeporte(inp.value);
+    ocupado = false;
     if (res.error) { err.textContent = res.error; inp.classList.add('bad'); inp.focus(); return; }
     err.textContent = ''; inp.classList.remove('bad');
     const id = res.dep.id_deporte;
@@ -1006,42 +1030,51 @@ const acciones = {
       const marcados = [...cont.querySelectorAll('input:checked')].map(i => Number(i.value));
       if (!marcados.includes(id)) marcados.push(id);
       cont.innerHTML = chipsReg(marcados); inp.value = '';
+      toast(res.nuevo ? `${res.dep.nombre} añadido a XPorte` : `${res.dep.nombre} ya estaba en la lista; lo hemos marcado`);
     } else {
-      if (!deportesDe(db.sesion).includes(id)) db.practica.push({id_usuario:db.sesion, id_deporte:id});
-      save(); render();
+      const nombre = res.dep.nombre, nuevo = res.nuevo;
+      if (deportesDe(db.sesion).includes(id)) { render(); toast(`${nombre} ya estaba en tus deportes`); return; }
+      guardar(() => insertar('practica', {id_usuario: db.sesion, id_deporte: id}),
+              {ok: nuevo ? `${nombre} añadido a XPorte y a tus deportes` : `${nombre} añadido a tus deportes`});
     }
-    toast(res.nuevo ? `${res.dep.nombre} añadido a XPorte` : `${res.dep.nombre} ya estaba en la lista; lo hemos marcado`);
   },
   detalle: el => openDetalle(Number(el.dataset.id)),
   crear: () => { overlayMode = 'crear'; renderOverlay(); setTimeout(() => document.getElementById('c-desc')?.focus(), 50); },
   close: closeOverlay,
   confirm: el => { ui.confirm = el.dataset.c || null; refresh(); },
-  apuntar: () => {
-    const q = quedada(ui.detalle);
-    if (inscritos(q).length >= q.max_participantes) { toast('La quedada ya está completa'); return; }
-    db.inscripciones.push({id_usuario:db.sesion, id_quedada:q.id_quedada, estado:'confirmada', material:{}});
-    sysMsg(q.id_quedada, `${primerNombre(db.sesion)} se ha unido al grupo.`); marcarLeido(db.sesion, q.id_quedada);
-    toast('Te has apuntado y ya estás en el chat del grupo'); refresh();
-  },
-  desapuntar: () => {
-    db.inscripciones = db.inscripciones.filter(i => !(i.id_quedada === ui.detalle && i.id_usuario === db.sesion));
-    sysMsg(ui.detalle, `${primerNombre(db.sesion)} ha salido del grupo.`);
-    toast('Ya no estás apuntado/a a esta quedada'); refresh();
-  },
+  apuntar: () => { const q = quedada(ui.detalle);
+    guardar(() => unirse(q, {}), {ok: 'Te has apuntado y ya estás en el chat del grupo'}); },
+  desapuntar: () => { const id = ui.detalle;
+    guardar(async () => {
+      await borrar('se_apunta', filtroIns(db.sesion, id));
+      await sysMsgBD(id, `${primerNombre(db.sesion)} ha salido del grupo.`);
+    }, {ok: 'Ya no estás apuntado/a a esta quedada'}); },
   finalizar: () => {
-    const q = quedada(ui.detalle), antes = rango(xpTotal(db.sesion)).num;
-    if (!llegaMinimo(q)) { toast(`Hacen falta al menos ${MIN_PERSONAS} personas para repartir XP`); return; }
-    q.estado = 'finalizada';
-    sysMsg(q.id_quedada, 'Quedada finalizada. Se han repartido los XP.');
-    inscritos(q).forEach(i => { i.estado = 'asistió'; ganarXP(i.id_usuario, q.id_quedada, XP_PARTICIPA); });
-    ganarXP(q.id_usuario, q.id_quedada, XP_ORGANIZA);
-    ui.confirm = null; refresh();
-    const r = rango(xpTotal(db.sesion));
-    toast(r.num > antes ? `+${XP_ORGANIZA} XP · ¡Subes a nivel ${r.num}, ${r.nombre}!` : `+${XP_ORGANIZA} XP para ti por organizar`, 'xp');
+    const id = ui.detalle, antes = rango(xpTotal(db.sesion)).num;
+    guardar(async () => {
+      await recargar();
+      const q = quedada(id);
+      if (q.estado !== 'abierta') throw new Error('la quedada ya estaba cerrada');
+      if (!llegaMinimo(q)) throw new Error(`hacen falta al menos ${MIN_PERSONAS} personas para repartir XP`);
+      const apuntados = inscritos(q).map(i => i.id_usuario);
+      await modificar('quedada', `id_quedada=eq.${id}`, {estado: 'finalizada'});
+      await modificar('se_apunta', `id_quedada=eq.${id}`, {estado: 'asistió'});
+      await insertar('puntuacion', [
+        {id_usuario: q.id_usuario, id_quedada: id, xp: XP_ORGANIZA, fecha: ymd(HOY)},
+        ...apuntados.map(u => ({id_usuario: u, id_quedada: id, xp: XP_PARTICIPA, fecha: ymd(HOY)}))
+      ]);
+      await sysMsgBD(id, 'Quedada finalizada. Se han repartido los XP.');
+    }, {tipo: 'xp', despues: () => { ui.confirm = null; }, ok: () => {
+      const r = rango(xpTotal(db.sesion));
+      return r.num > antes ? `+${XP_ORGANIZA} XP · ¡Subes a nivel ${r.num}, ${r.nombre}!` : `+${XP_ORGANIZA} XP para ti por organizar`;
+    }});
   },
-  cancelar: () => { quedada(ui.detalle).estado = 'cancelada'; sysMsg(ui.detalle, `${primerNombre(db.sesion)} ha cancelado la quedada.`); ui.confirm = null; toast('Quedada cancelada'); refresh(); },
-  logout: () => { db.sesion = null; save(); closeOverlay(); go('registro'); },
-  reset: () => { db = seed(); save(); ui.tab = 'explorar'; ui.fDep = 'todos'; ui.fNiv = 'todos'; closeOverlay(); toast('Datos de ejemplo restablecidos'); go('registro'); }
+  cancelar: () => { const id = ui.detalle; ui.confirm = null;
+    guardar(async () => {
+      await modificar('quedada', `id_quedada=eq.${id}`, {estado: 'cancelada'});
+      await sysMsgBD(id, `${primerNombre(db.sesion)} ha cancelado la quedada.`);
+    }, {ok: 'Quedada cancelada'}); },
+  logout: () => { db.sesion = null; save(); closeOverlay(); go('registro'); }
 };
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-action]'); if (!el) return;
@@ -1063,11 +1096,10 @@ document.addEventListener('change', e => {
   if (t.name === 'mat_modo') { const pr = t.closest('.matrow').querySelector('[name=mat_presta]'); pr.disabled = t.value === 'org'; if (pr.disabled) pr.value = 0; }
   if (t.id === 'f-niv') { ui.fNiv = t.value; render(); }
   if (t.dataset.action === 'toggle-dep') {
-    const id = Number(t.value), me = db.sesion;
+    const id = Number(t.value), me = db.sesion, nombre = dep(id).nombre;
     if (!t.checked && deportesDe(me).length === 1) { t.checked = true; toast('Necesitas al menos un deporte'); return; }
-    if (t.checked) db.practica.push({id_usuario:me, id_deporte:id});
-    else db.practica = db.practica.filter(p => !(p.id_usuario === me && p.id_deporte === id));
-    save(); toast(t.checked ? `${dep(id).nombre} añadido a tus deportes` : `${dep(id).nombre} quitado de tus deportes`);
+    if (t.checked) guardar(() => insertar('practica', {id_usuario: me, id_deporte: id}), {ok: `${nombre} añadido a tus deportes`});
+    else guardar(() => borrar('practica', `id_usuario=eq.${me}&id_deporte=eq.${id}`), {ok: `${nombre} quitado de tus deportes`});
   }
   if (t.id === 'reg-foto' || t.id === 'perfil-foto') leerFoto(t);
 });
@@ -1080,12 +1112,12 @@ function leerFoto(input){
   rd.onload = () => {
     const img = new Image();
     img.onload = () => {
-      const s = 240, c = document.createElement('canvas'); c.width = c.height = s;
+      const s = 200, c = document.createElement('canvas'); c.width = c.height = s;
       const k = Math.max(s/img.width, s/img.height), w = img.width*k, h = img.height*k;
       c.getContext('2d').drawImage(img, (s-w)/2, (s-h)/2, w, h);
-      const url = c.toDataURL('image/jpeg', .82);
+      const url = c.toDataURL('image/jpeg', .8);
       if (input.id === 'reg-foto') { fotoRegistro = url; document.getElementById('reg-foto-prev').innerHTML = avatar({id_usuario:0,nombre:'?',foto:url},56); }
-      else { yo().foto = url; save(); render(); toast('Foto de perfil actualizada'); }
+      else guardar(() => modificar('usuario', `id_usuario=eq.${db.sesion}`, {foto_perfil: url}), {ok: 'Foto de perfil actualizada'});
     };
     img.src = rd.result;
   };
@@ -1103,12 +1135,14 @@ function mostrarErrores(form, errs){
   if (first) { const inp = form.querySelector(`[name="${first}"]`); (inp || document.getElementById('err-'+first))?.scrollIntoView({block:'center',behavior:'smooth'}); }
 }
 
-document.addEventListener('submit', e => {
+document.addEventListener('submit', async e => {
   const f = e.target; e.preventDefault();
   const fd = new FormData(f);
   if (f.id === 'form-registro'){
+    if (ocupado) return;
     const v = { nombre:(fd.get('nombre')||'').trim(), dni:(fd.get('dni')||'').trim().toUpperCase(), correo:(fd.get('correo')||'').trim().toLowerCase(),
                 telefono:(fd.get('telefono')||'').replace(/\s/g,''), fecha_nac:fd.get('fecha_nac')||'', ciudad:fd.get('ciudad'), deportes:fd.getAll('deportes').map(Number) };
+    try { await recargar(); } catch(err) { toast(err.message, 'err'); return; }
     const errs = {};
     if (v.nombre.split(/\s+/).filter(Boolean).length < 2) errs.nombre = 'Escribe tu nombre y al menos un apellido.';
     if (!/^(\d{8}|[XYZ]\d{7})[A-Z]$/.test(v.dni)) errs.dni = 'Formato: 8 números y una letra (o NIE: X, Y o Z + 7 números + letra).';
@@ -1121,41 +1155,47 @@ document.addEventListener('submit', e => {
     if (!v.deportes.length) errs.deportes = 'Elige al menos un deporte.';
     mostrarErrores(f, errs);
     if (Object.keys(errs).length) return;
-    const id = Math.max(...db.usuarios.map(u => u.id_usuario)) + 1;
-    db.usuarios.push({id_usuario:id, dni:v.dni, nombre:v.nombre, correo:v.correo, foto:fotoRegistro, fecha_nac:v.fecha_nac, ciudad:v.ciudad, telefono:v.telefono});
-    v.deportes.forEach(d => db.practica.push({id_usuario:id, id_deporte:d}));
-    db.sesion = id; fotoRegistro = null; save();
-    toast(`¡Bienvenido/a a XPorte, ${v.nombre.split(' ')[0]}!`, 'xp'); go('inicio');
+    let nuevoId = null;
+    const ok = await guardar(async () => {
+      const [fila] = await insertar('usuario', {dni:v.dni, nombre:v.nombre, correo:v.correo, foto_perfil:fotoRegistro,
+                                               fecha_nacimiento:v.fecha_nac, ciudad:v.ciudad, telefono:v.telefono});
+      nuevoId = fila.id_usuario;
+      await insertar('practica', v.deportes.map(d => ({id_usuario: nuevoId, id_deporte: d})));
+    });
+    if (ok && nuevoId) {
+      db.sesion = nuevoId; fotoRegistro = null; save();
+      toast(`¡Bienvenido/a a XPorte, ${v.nombre.split(' ')[0]}! Tu cuenta se ha guardado en la base de datos.`, 'xp'); go('inicio');
+    }
   }
   if (f.id === 'form-login'){
     const c = (fd.get('correo')||'').trim().toLowerCase();
+    try { await recargar(); } catch(err) { toast(err.message, 'err'); return; }
     const u = db.usuarios.find(x => x.correo === c);
     if (!u) { mostrarErrores(f, {login:'No hay ninguna cuenta con ese correo. Prueba con lucia.varela@udc.es o crea una cuenta.'}); return; }
     db.sesion = u.id_usuario; save(); toast(`Hola de nuevo, ${u.nombre.split(' ')[0]}`); go('inicio');
   }
   if (f.id === 'form-chat'){
-    const texto = (fd.get('texto') || '').trim(); if (!texto) return;
+    const inp = document.getElementById('chat-texto');
+    const texto = (fd.get('texto') || '').trim(); if (!texto || ocupado) return;
     const qid = ui.chat, me = db.sesion;
-    postMsg(qid, me, texto); marcarLeido(me, qid);
-    document.getElementById('chat-texto').value = '';
-    save(); render(); document.getElementById('chat-texto')?.focus();
-    simularRespuesta(qid, texto);
+    inp.value = '';
+    const ok = await guardar(() => insertar('mensajeria', {id_usuario: me, id_quedada: qid, texto}),
+                             {despues: () => { marcarLeido(me, qid); save(); }});
+    if (!ok) { const i2 = document.getElementById('chat-texto'); if (i2) i2.value = texto; }
+    document.getElementById('chat-texto')?.focus();
     return;
   }
   if (f.id === 'form-mat'){
     const q = quedada(ui.detalle), mat = {};
     matPorTraer(q).forEach(m => { mat[m.id] = fd.get('m-'+m.id) || 'tengo'; });
-    let ins = db.inscripciones.find(i => i.id_quedada === q.id_quedada && i.id_usuario === db.sesion);
-    if (ins) { ins.material = mat; toast('Material actualizado'); }
-    else {
-      if (inscritos(q).length >= q.max_participantes) { toast('La quedada ya está completa'); return; }
-      db.inscripciones.push({id_usuario:db.sesion, id_quedada:q.id_quedada, estado:'confirmada', material:mat});
-      sysMsg(q.id_quedada, `${primerNombre(db.sesion)} se ha unido al grupo.`); marcarLeido(db.sesion, q.id_quedada);
-      toast('Te has apuntado y ya estás en el chat del grupo');
-    }
-    ui.confirm = null; refresh(); return;
+    const yaEsta = db.inscripciones.some(i => i.id_quedada === q.id_quedada && i.id_usuario === db.sesion);
+    if (yaEsta) guardar(() => modificar('se_apunta', filtroIns(db.sesion, q.id_quedada), {material: mat}),
+                        {ok: 'Material actualizado', despues: () => { ui.confirm = null; }});
+    else guardar(() => unirse(q, mat), {ok: 'Te has apuntado y ya estás en el chat del grupo', despues: () => { ui.confirm = null; }});
+    return;
   }
   if (f.id === 'form-crear'){
+    if (ocupado) return;
     const esNuevo = fd.get('id_deporte') === 'nuevo';
     const v = { id_deporte:Number(fd.get('id_deporte')), nivel_minimo:fd.get('nivel_minimo'), descripcion:(fd.get('descripcion')||'').trim(), zona:fd.get('zona'),
                 fecha:fd.get('fecha'), hora:fd.get('hora'), duracion:Number(fd.get('duracion')), max_participantes:Number(fd.get('max_participantes')) };
@@ -1174,41 +1214,59 @@ document.addEventListener('submit', e => {
     if (new Set(material.map(m => norm(m.nombre))).size !== material.length) errs.material = 'Hay material repetido en la lista.';
     mostrarErrores(f, errs);
     if (Object.keys(errs).length) return;
-    v.material = material;
-    if (esNuevo) { const res = anadirDeporte(fd.get('nuevo_deporte')); v.id_deporte = res.dep.id_deporte;
-      if (!deportesDe(db.sesion).includes(v.id_deporte)) db.practica.push({id_usuario:db.sesion, id_deporte:v.id_deporte}); }
-    const id = Math.max(...db.quedadas.map(q => q.id_quedada)) + 1;
-    db.quedadas.push({id_quedada:id, ...v, estado:'abierta', id_usuario:db.sesion});
-    sysMsg(id, `${primerNombre(db.sesion)} ha creado la quedada y el chat del grupo.`); marcarLeido(db.sesion, id);
-    save(); ui.tab = 'organizo';
-    if (rutaActual() !== 'quedadas') go('quedadas'); else render();
-    openDetalle(id); toast('Quedada publicada. Ya tienes su chat en Chats.');
+    if (esNuevo) {
+      ocupado = true; const res = await anadirDeporte(fd.get('nuevo_deporte')); ocupado = false;
+      if (res.error) { mostrarErrores(f, {nuevo_deporte: res.error}); return; }
+      v.id_deporte = res.dep.id_deporte;
+    }
+    let nuevaId = null;
+    const ok = await guardar(async () => {
+      const [fila] = await insertar('quedada', {descripcion:v.descripcion, nivel_minimo:v.nivel_minimo, zona:v.zona,
+        max_participantes:v.max_participantes, material_necesario:material, id_deporte:v.id_deporte,
+        fecha:v.fecha, hora:v.hora, duracion:v.duracion, estado:'abierta', id_usuario:db.sesion});
+      nuevaId = fila.id_quedada;
+      if (!deportesDe(db.sesion).includes(v.id_deporte)) await insertar('practica', {id_usuario: db.sesion, id_deporte: v.id_deporte});
+      await sysMsgBD(nuevaId, `${primerNombre(db.sesion)} ha creado la quedada y el chat del grupo.`);
+      marcarLeido(db.sesion, nuevaId); save();
+    });
+    if (ok && nuevaId) {
+      ui.tab = 'organizo'; closeOverlay();
+      if (rutaActual() !== 'quedadas') go('quedadas'); else render();
+      openDetalle(nuevaId); toast('Quedada guardada en la base de datos. Ya tienes su chat en Chats.');
+    }
   }
 });
 
-/* Respuestas simuladas para que el prototipo parezca vivo */
-const RESPUESTAS = ['¡Perfecto! Allí estaré.','Genial, gracias por avisar 👍','Yo llego unos 5 minutos antes.','¿Quedamos en la entrada?','Me apunto la hora, nos vemos.','Si alguien necesita algo de material que lo diga por aquí.','¡Qué ganas!'];
-let respT;
-function simularRespuesta(qid, texto){
-  const q = quedada(qid); const otros = miembros(q).filter(u => u !== db.sesion);
-  if (!otros.length) return;
-  const uid = otros[Math.floor(Math.random()*otros.length)];
-  clearTimeout(respT);
-  respT = setTimeout(() => {
-    ui.escribiendo = {qid, uid}; if (ui.chat === qid && rutaActual() === 'chats') render();
-    respT = setTimeout(() => {
-      ui.escribiendo = null;
-      let r = RESPUESTAS[Math.floor(Math.random()*RESPUESTAS.length)];
-      if (/\?\s*$/.test(texto)) r = ['Sí, sin problema.','Por mí bien.','Creo que sí, lo confirmo en un rato.'][Math.floor(Math.random()*3)];
-      postMsg(qid, uid, r);
-      if (ui.chat === qid && rutaActual() === 'chats') marcarLeido(db.sesion, qid);
-      save(); render();
-    }, 1400);
-  }, 900);
+/* ============ Sincronización: trae los cambios de otros móviles cada pocos segundos ============ */
+let repintarPendiente = false;
+function sePuedeRepintar(){
+  if (rutaActual() === 'registro') return false;
+  if (overlayMode === 'crear' || ui.confirm) return false;
+  const a = document.activeElement;
+  if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.id !== 'chat-texto') return false;
+  return true;
 }
+async function sincronizar(){
+  if (ocupado || !db.sesion || document.visibilityState !== 'visible' || !estadoConexion.cargado) return;
+  try {
+    const cambio = await recargar();
+    if (cambio) repintarPendiente = true;
+    if (repintarPendiente && sePuedeRepintar() && !ocupado) { repintarPendiente = false; refresh(); }
+  } catch(e) { /* sin conexión momentánea: se reintenta en el siguiente ciclo */ }
+}
+setInterval(sincronizar, 4000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sincronizar(); });
 
+async function arrancar(){
+  estadoConexion.error = null; render();
+  try { await recargar(); }
+  catch(e) { estadoConexion.error = e.message; }
+  if (db.sesion && !yo()) { db.sesion = null; save(); }
+  render();
+}
 window.addEventListener('hashchange', render);
-render();
+arrancar();
+
 </script>
 </body>
 </html>
