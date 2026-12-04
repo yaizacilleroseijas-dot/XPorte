@@ -332,7 +332,7 @@ const CIUDADES = ['A Coruña','Arteixo','Culleredo','Oleiros','Ferrol','Santiago
 const ZONAS = ['Paseo Marítimo','Riazor','Orzán','Santa Margarita','Campus de Elviña','Monte San Pedro','Torre de Hércules','Los Rosales','Matogrande','Bastiagueiro'];
 const RANGOS = [{n:'Novato',min:0},{n:'Activo',min:300},{n:'Deportista',min:700},{n:'Atleta',min:1200},{n:'Élite',min:2000}];
 const AV_COLORS = ['#0b3f70','#e4572e','#2a9d8f','#8e4cc4','#d17a22','#1d7fb8','#3a7d44','#c23b35'];
-const MIN_PERSONAS = 2; // incluido quien organiza
+const MIN_DEFECTO = 2; // mínimo de personas por defecto, incluido quien organiza (cada quedada guarda el suyo en min_participantes)
 /* Material por defecto según deporte. modo 'org' = lo pone el organizador; 'cada' = cada participante trae el suyo (presta = unidades que presta el organizador) */
 const MATERIAL_DEF = {
   'Pádel':[{nombre:'Pista reservada',modo:'org'},{nombre:'Pelotas',modo:'org'},{nombre:'Pala',modo:'cada',presta:1}],
@@ -356,6 +356,11 @@ const MATERIAL_DEF = {
 };
 const materialDe = nombreDep => (MATERIAL_DEF[nombreDep] || []).map((m,i) => ({id:i+1, nombre:m.nombre, modo:m.modo, presta:m.presta||0}));
 const DEP_COLORS = ['#e4572e','#2a9d8f','#8e4cc4','#d17a22','#1d7fb8','#3a7d44','#b8336a','#0f7c7c','#c9a227','#3b5ba5'];
+/* El color es solo decoración: no se guarda en la base de datos, lo pone la app según el deporte */
+const COLOR_DEP = {'Bádminton':'#4f9d69','Baloncesto':'#d17a22','Balonmano':'#b8336a','Ciclismo':'#8e4cc4','Entrenamiento funcional':'#d64933',
+  'Escalada':'#7a5c43','Fútbol 7':'#3a7d44','Hockey patines':'#0f7c7c','Natación':'#2c8fd6','Pádel':'#2a9d8f','Piragüismo':'#e07a5f','Remo':'#3b5ba5',
+  'Running':'#e4572e','Senderismo':'#5c8a3a','Skate':'#6d6875','Surf':'#1d7fb8','Tenis':'#9bb51f','Triatlón':'#2b6f9e','Vóley playa':'#c9a227','Yoga':'#a05fb3'};
+const colorDeporte = (id, nombre) => COLOR_DEP[nombre] || DEP_COLORS[Number(id) % DEP_COLORS.length];
 
 /* ============ Utilidades ============ */
 const HOY = new Date(); HOY.setHours(0,0,0,0);
@@ -364,8 +369,6 @@ const ymd = d => d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
 const diaRel = n => { const d = new Date(HOY); d.setDate(d.getDate()+n); return ymd(d); };
 const parseYmd = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y,m-1,d); };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const letraDNI = num => 'TRWAGMYFPDXBNJZSQVHLCKE'[num % 23];
-const dni = num => String(num).padStart(8,'0') + letraDNI(num);
 const fDow = s => parseYmd(s).toLocaleDateString('es-ES',{weekday:'short'}).replace('.','');
 const fMon = s => parseYmd(s).toLocaleDateString('es-ES',{month:'short'}).replace('.','');
 const fLarga = s => { const t = parseYmd(s).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}); return t.charAt(0).toUpperCase()+t.slice(1); };
@@ -434,16 +437,17 @@ async function recargar(){
     leer('mensajeria', 'order=fecha_hora,id_mensaje')
   ]);
   const nuevo = {
-    deportes: dep_.map(x => ({id_deporte:x.id_deporte, nombre:x.nombre, color:x.color || '#0b3f70'})),
-    usuarios: usu.map(x => ({id_usuario:x.id_usuario, dni:x.dni, nombre:x.nombre, correo:x.correo, foto:x.foto_perfil,
-                             fecha_nac:fechaTxt(x.fecha_nacimiento), ciudad:x.ciudad, telefono:x.telefono})),
+    deportes: dep_.map(x => ({id_deporte:x.id_deporte, nombre:x.nombre, color:colorDeporte(x.id_deporte, x.nombre),
+                               num_quedadas:x.num_quedadas ?? 0, num_usuarios:x.num_usuarios ?? 0})),
+    usuarios: usu.map(x => ({id_usuario:x.id_usuario, nombre:x.nombre, correo:x.correo, foto:x.foto_perfil,
+                             fecha_nac:fechaTxt(x.fecha_nacimiento), ciudad:x.ciudad})),
     practica: pra.map(x => ({id_usuario:x.id_usuario, id_deporte:x.id_deporte})),
     quedadas: que.map(x => ({id_quedada:x.id_quedada, descripcion:x.descripcion, nivel_minimo:x.nivel_minimo, zona:x.zona,
-                             max_participantes:x.max_participantes, material:Array.isArray(x.material_necesario) ? x.material_necesario : [],
+                             max_participantes:x.max_participantes, min_participantes:x.min_participantes || MIN_DEFECTO, material:Array.isArray(x.material_necesario) ? x.material_necesario : [],
                              id_deporte:x.id_deporte, fecha:fechaTxt(x.fecha), hora:String(x.hora).slice(0,5), duracion:x.duracion,
                              estado:x.estado, id_usuario:x.id_usuario})),
     inscripciones: sea.map(x => ({id_usuario:x.id_usuario, id_quedada:x.id_quedada, estado:x.estado, material:x.material || {}})),
-    puntuaciones: pun.map((x,i) => ({id:i+1, id_usuario:x.id_usuario, id_quedada:x.id_quedada, xp:x.xp, fecha:fechaTxt(x.fecha)})),
+    puntuaciones: pun.map(x => ({id:x.id_puntuacion, id_usuario:x.id_usuario, id_quedada:x.id_quedada, xp:x.puntuacion_xp, fecha:fechaTxt(x.fecha)})),
     mensajes: men.map(x => ({id:x.id_mensaje, id_quedada:x.id_quedada, id_usuario:x.id_usuario, texto:x.texto, ts:tsDe(x.fecha_hora)}))
   };
   const firma = JSON.stringify(nuevo);
@@ -476,7 +480,8 @@ function resumenMaterial(q){
 }
 const faltaMaterial = q => resumenMaterial(q).some(r => !r.ok);
 const personas = q => inscritos(q).length + 1; // + organizador
-const llegaMinimo = q => personas(q) >= MIN_PERSONAS;
+const minDe = q => q.min_participantes || MIN_DEFECTO;
+const llegaMinimo = q => personas(q) >= minDe(q);
 const miembros = q => [q.id_usuario, ...inscritos(q).map(i => i.id_usuario)];
 const esMiembro = (q,uid) => miembros(q).includes(uid);
 const msgsDe = qid => db.mensajes.filter(m => m.id_quedada === qid);
@@ -543,7 +548,7 @@ function xpCard(uid){
     <div class="xprow"><div><div style="font-size:13px;color:#c9d8ea;font-weight:600;margin-bottom:6px">Tu puntuación total</div><div class="xpnum">${xp}<small>XP</small></div></div>
     <span class="lvl-badge">Nivel ${r.num} · ${r.nombre}</span></div>
     <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(r.prog*100)}"><span style="width:${Math.round(r.prog*100)}%"></span></div>
-    <div class="xpnote">${r.sig ? `Te faltan <b style="color:#fff">${r.sig-xp} XP</b> para llegar a ${r.sigNombre}.` : 'Has alcanzado el nivel máximo.'} Participar suma +${XP_PARTICIPA} XP y organizar +${XP_ORGANIZA} XP, siempre que la quedada llegue al mínimo de ${MIN_PERSONAS} personas.</div>
+    <div class="xpnote">${r.sig ? `Te faltan <b style="color:#fff">${r.sig-xp} XP</b> para llegar a ${r.sigNombre}.` : 'Has alcanzado el nivel máximo.'} Participar suma +${XP_PARTICIPA} XP y organizar +${XP_ORGANIZA} XP, siempre que la quedada llegue a su mínimo de personas.</div>
   </div>`;
 }
 
@@ -570,10 +575,6 @@ function renderRegistro(){
         <input type="file" id="reg-foto" accept="image/*">
       </div>
       <div class="field"><label for="reg-nombre">Nombre y apellidos</label><input class="input" id="reg-nombre" name="nombre" autocomplete="name" placeholder="Ej. Sara López"><p class="err" id="err-nombre"></p></div>
-      <div class="row2">
-        <div class="field"><label for="reg-dni">DNI</label><input class="input" id="reg-dni" name="dni" placeholder="12345678Z" maxlength="9" style="text-transform:uppercase"><p class="err" id="err-dni"></p></div>
-        <div class="field"><label for="reg-tel">Teléfono</label><input class="input" id="reg-tel" name="telefono" inputmode="tel" placeholder="600123456" maxlength="9"><p class="err" id="err-telefono"></p></div>
-      </div>
       <div class="field"><label for="reg-correo">Correo electrónico</label><input class="input" id="reg-correo" name="correo" type="email" autocomplete="email" placeholder="nombre@udc.es"><p class="err" id="err-correo"></p></div>
       <div class="row2">
         <div class="field"><label for="reg-nac">Fecha de nacimiento</label><input class="input" id="reg-nac" name="fecha_nac" type="date" max="${ymd(HOY)}"><p class="err" id="err-fecha_nac"></p></div>
@@ -599,9 +600,8 @@ function renderInicio(){
   const proximas = db.quedadas.filter(q => q.estado === 'abierta' && esFutura(q) && (q.id_usuario === me || estaApuntado(q,me))).sort(ordenar);
   const recom = db.quedadas.filter(q => q.estado === 'abierta' && esFutura(q) && q.id_usuario !== me && !estaApuntado(q,me)
                   && misDeps.includes(q.id_deporte) && inscritos(q).length < q.max_participantes).sort(ordenar).slice(0,3);
-  const tabla = deportesOrd().map(d => ({d, nq: db.quedadas.filter(q => q.id_deporte === d.id_deporte && q.estado !== 'cancelada').length,
-                                     nu: db.practica.filter(p => p.id_deporte === d.id_deporte).length}))
-                        ;
+  // nº de quedadas y nº de usuarios por deporte: columnas de la tabla DEPORTE que la base de datos actualiza sola
+  const tabla = deportesOrd().map(d => ({d, nq: d.num_quedadas, nu: d.num_usuarios}));
   return `
   <header class="topbar">
     <div><svg class="logo logo-top" viewBox="-2 -2 271 68" role="img" aria-label="XPorte" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(0,0) scale(1)" fill="none" stroke-linecap="round" stroke-width="10">
@@ -698,9 +698,7 @@ function renderPerfil(){
     <section class="section">
       <div class="section-h"><h2>Tus datos</h2></div>
       <dl class="datalist">
-        <div><dt>DNI</dt><dd>${esc(u.dni.slice(0,2))}****${esc(u.dni.slice(6))}</dd></div>
         <div><dt>Correo</dt><dd>${esc(u.correo)}</dd></div>
-        <div><dt>Teléfono</dt><dd>${esc(u.telefono.replace(/(\d{3})(\d{3})(\d{3})/,'$1 $2 $3'))}</dd></div>
         <div><dt>Nacimiento</dt><dd>${fCorta(u.fecha_nac)}</dd></div>
         <div><dt>Ciudad</dt><dd>${esc(u.ciudad)}</dd></div>
       </dl>
@@ -794,7 +792,7 @@ function renderDetalle(){
     acciones = `<div class="confirm"><p><b>¿Finalizar la quedada?</b> Se sumarán ${XP_PARTICIPA} XP a cada una de las ${n} personas apuntadas y ${XP_ORGANIZA} XP a ti como organizador/a. No se puede deshacer.</p>
       <button class="btn btn-xp" data-action="finalizar">Sí, finalizar y repartir XP</button><button class="btn btn-ghost" data-action="confirm" data-c="">Volver</button></div>`;
   } else if (ui.confirm === 'norealizada'){
-    acciones = `<div class="confirm"><p><b>¿Cerrar como no realizada?</b> No se ha llegado al mínimo de ${MIN_PERSONAS} personas, así que nadie ganará XP. No se puede deshacer.</p>
+    acciones = `<div class="confirm"><p><b>¿Cerrar como no realizada?</b> No se ha llegado al mínimo de ${minDe(q)} personas, así que nadie ganará XP. No se puede deshacer.</p>
       <button class="btn btn-danger" data-action="norealizada">Sí, no se ha realizado</button><button class="btn btn-ghost" data-action="confirm" data-c="">Volver</button></div>`;
   } else if (ui.confirm === 'cancelar'){
     acciones = `<div class="confirm"><p><b>¿Cancelar la quedada?</b> Las personas apuntadas verán que se ha cancelado y nadie ganará XP.</p>
@@ -802,11 +800,11 @@ function renderDetalle(){
   } else if (q.estado === 'finalizada'){
     acciones = ganado ? `<div class="xpinfo">Quedada finalizada. Ganaste <b>+${ganado.xp} XP</b> el ${fCorta(ganado.fecha)}.</div>` : `<div class="xpinfo">Esta quedada ya ha finalizado.</div>`;
   } else if (q.estado === 'no realizada'){
-    acciones = `<div class="xpinfo" style="background:#fbe9e8;border-color:#f1c4c1;color:var(--danger)">La quedada no se realizó porque no llegó al mínimo de ${MIN_PERSONAS} personas. Nadie ganó XP.</div>`;
+    acciones = `<div class="xpinfo" style="background:#fbe9e8;border-color:#f1c4c1;color:var(--danger)">La quedada no se realizó porque no llegó al mínimo de ${minDe(q)} personas. Nadie ganó XP.</div>`;
   } else if (q.estado === 'cancelada'){
     acciones = `<div class="xpinfo" style="background:#fbe9e8;border-color:#f1c4c1;color:var(--danger)">El organizador canceló esta quedada.</div>`;
   } else if (soyOrg && !llegaMinimo(q)){
-    acciones = `<div class="xpinfo">Eres quien organiza. Para poder finalizarla y repartir XP necesitas al menos ${MIN_PERSONAS - 1} participante además de ti.</div>
+    acciones = `<div class="xpinfo">Eres quien organiza. Para poder finalizarla y repartir XP necesitas al menos ${minDe(q) - 1} ${minDe(q) - 1 === 1 ? 'participante' : 'participantes'} además de ti.</div>
       <div class="actions"><button class="btn btn-xp" disabled>Finalizar y repartir XP</button><button class="btn btn-ghost" data-action="confirm" data-c="norealizada">Cerrar como no realizada</button><button class="btn btn-danger" data-action="confirm" data-c="cancelar">Cancelar quedada</button></div>`;
   } else if (soyOrg){
     acciones = `<div class="xpinfo">Eres quien organiza esta quedada. Cuando termine, finalízala para repartir los XP.</div>
@@ -834,8 +832,8 @@ function renderDetalle(){
         <div class="fact"><span>Plazas</span><b>${n} de ${q.max_participantes}</b><div class="sbar"><span style="width:${Math.min(100,n/q.max_participantes*100)}%"></span></div></div>
       </div>
       ${q.estado === 'abierta' ? (llegaMinimo(q)
-        ? `<div class="minnote ok"><b>Mínimo alcanzado.</b> Sois ${personas(q)} personas contando a quien organiza (mínimo ${MIN_PERSONAS}).</div>`
-        : `<div class="minnote warn"><b>Falta ${MIN_PERSONAS - personas(q)} participante.</b> Hacen falta al menos ${MIN_PERSONAS} personas contando a quien organiza. Si no se llega, la quedada no se realiza y nadie gana XP.</div>`) : ''}
+        ? `<div class="minnote ok"><b>Mínimo alcanzado.</b> Sois ${personas(q)} personas contando a quien organiza (mínimo ${minDe(q)}).</div>`
+        : `<div class="minnote warn"><b>${minDe(q) - personas(q) === 1 ? 'Falta 1 participante' : `Faltan ${minDe(q) - personas(q)} participantes`}.</b> Hacen falta al menos ${minDe(q)} personas contando a quien organiza. Si no se llega, la quedada no se realiza y nadie gana XP.</div>`) : ''}
       ${esMiembro(q,me) ? `<button class="btn btn-ghost" data-action="abrir-chat" data-id="${q.id_quedada}">${chatIcon}Abrir chat del grupo${noLeidos(me,q.id_quedada) ? ` <span class="nbadge">${noLeidos(me,q.id_quedada)}</span>` : ''}</button>` : ''}
       <div><div class="lbl" style="font-size:13px;font-weight:700;margin-bottom:8px">Organiza</div>
         <div class="person">${avatar(org,42)}<div><b>${esc(org.nombre)}${soyOrg?' (tú)':''}</b><span>${xpTotal(org.id_usuario)} XP · ${esc(org.ciudad)}</span></div></div></div>
@@ -874,8 +872,9 @@ function renderCrear(){
       </div>
       <div class="row2">
         <div class="field"><label for="c-dur">Duración (min)</label><input class="input" type="number" id="c-dur" name="duracion" min="15" max="480" step="15" value="60"><p class="err" id="err-duracion"></p></div>
-        <div class="field"><label for="c-max">Máx. participantes</label><input class="input" type="number" id="c-max" name="max_participantes" min="1" max="30" value="8"><span class="hint">Sin contarte a ti. Mínimo 1 para llegar a ${MIN_PERSONAS} personas.</span><p class="err" id="err-max_participantes"></p></div>
+        <div class="field"><label for="c-max">Máx. participantes</label><input class="input" type="number" id="c-max" name="max_participantes" min="1" max="30" value="8"><span class="hint">Sin contarte a ti.</span><p class="err" id="err-max_participantes"></p></div>
       </div>
+      <div class="field"><label for="c-min">Mínimo de personas para que se haga</label><input class="input" type="number" id="c-min" name="min_participantes" min="2" max="31" value="${MIN_DEFECTO}"><span class="hint">Contándote a ti. Si no se llega, la quedada no se realiza y nadie gana XP.</span><p class="err" id="err-min_participantes"></p></div>
       <button class="btn btn-primary" type="submit">Publicar quedada</button>
     </form></div></div>`;
 }
@@ -976,7 +975,7 @@ async function anadirDeporte(txt){
   const ya = db.deportes.find(d => norm(d.nombre) === norm(v.nombre));
   if (ya) return {dep: ya, nuevo: false};
   try {
-    const [fila] = await insertar('deporte', {nombre: v.nombre, color: DEP_COLORS[db.deportes.length % DEP_COLORS.length]});
+    const [fila] = await insertar('deporte', {nombre: v.nombre});
     await recargar();
     return {dep: dep(fila.id_deporte), nuevo: true};
   } catch(e) {
@@ -1004,7 +1003,7 @@ const acciones = {
   norealizada: () => { const id = ui.detalle; ui.confirm = null;
     guardar(async () => {
       await modificar('quedada', `id_quedada=eq.${id}`, {estado: 'no realizada'});
-      await sysMsgBD(id, `La quedada no se ha realizado: no se llegó al mínimo de ${MIN_PERSONAS} personas. Nadie gana XP.`);
+      await sysMsgBD(id, `La quedada no se ha realizado: no se llegó al mínimo de ${minDe(quedada(id))} personas. Nadie gana XP.`);
     }, {ok: 'Quedada cerrada como no realizada. Nadie gana XP.'}); },
   demo: async () => {
     try { await recargar(); } catch(e) { toast(e.message, 'err'); return; }
@@ -1055,13 +1054,13 @@ const acciones = {
       await recargar();
       const q = quedada(id);
       if (q.estado !== 'abierta') throw new Error('la quedada ya estaba cerrada');
-      if (!llegaMinimo(q)) throw new Error(`hacen falta al menos ${MIN_PERSONAS} personas para repartir XP`);
+      if (!llegaMinimo(q)) throw new Error(`hacen falta al menos ${minDe(q)} personas para repartir XP`);
       const apuntados = inscritos(q).map(i => i.id_usuario);
       await modificar('quedada', `id_quedada=eq.${id}`, {estado: 'finalizada'});
       await modificar('se_apunta', `id_quedada=eq.${id}`, {estado: 'asistió'});
       await insertar('puntuacion', [
-        {id_usuario: q.id_usuario, id_quedada: id, xp: XP_ORGANIZA, fecha: ymd(HOY)},
-        ...apuntados.map(u => ({id_usuario: u, id_quedada: id, xp: XP_PARTICIPA, fecha: ymd(HOY)}))
+        {id_usuario: q.id_usuario, id_quedada: id, puntuacion_xp: XP_ORGANIZA, fecha: ymd(HOY)},
+        ...apuntados.map(u => ({id_usuario: u, id_quedada: id, puntuacion_xp: XP_PARTICIPA, fecha: ymd(HOY)}))
       ]);
       await sysMsgBD(id, 'Quedada finalizada. Se han repartido los XP.');
     }, {tipo: 'xp', despues: () => { ui.confirm = null; }, ok: () => {
@@ -1140,14 +1139,11 @@ document.addEventListener('submit', async e => {
   const fd = new FormData(f);
   if (f.id === 'form-registro'){
     if (ocupado) return;
-    const v = { nombre:(fd.get('nombre')||'').trim(), dni:(fd.get('dni')||'').trim().toUpperCase(), correo:(fd.get('correo')||'').trim().toLowerCase(),
-                telefono:(fd.get('telefono')||'').replace(/\s/g,''), fecha_nac:fd.get('fecha_nac')||'', ciudad:fd.get('ciudad'), deportes:fd.getAll('deportes').map(Number) };
+    const v = { nombre:(fd.get('nombre')||'').trim(), correo:(fd.get('correo')||'').trim().toLowerCase(),
+                fecha_nac:fd.get('fecha_nac')||'', ciudad:fd.get('ciudad'), deportes:fd.getAll('deportes').map(Number) };
     try { await recargar(); } catch(err) { toast(err.message, 'err'); return; }
     const errs = {};
     if (v.nombre.split(/\s+/).filter(Boolean).length < 2) errs.nombre = 'Escribe tu nombre y al menos un apellido.';
-    if (!/^(\d{8}|[XYZ]\d{7})[A-Z]$/.test(v.dni)) errs.dni = 'Formato: 8 números y una letra (o NIE: X, Y o Z + 7 números + letra).';
-    else if (db.usuarios.some(u => u.dni === v.dni)) errs.dni = 'Ya existe una cuenta con este DNI.';
-    if (!/^\d{9}$/.test(v.telefono) || !/^[6789]/.test(v.telefono)) errs.telefono = '9 cifras, empezando por 6, 7, 8 o 9.';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.correo)) errs.correo = 'Escribe un correo válido, por ejemplo nombre@udc.es.';
     else if (db.usuarios.some(u => u.correo === v.correo)) errs.correo = 'Este correo ya está registrado. Entra con él más abajo.';
     if (!v.fecha_nac) errs.fecha_nac = 'Indica tu fecha de nacimiento.';
@@ -1157,8 +1153,8 @@ document.addEventListener('submit', async e => {
     if (Object.keys(errs).length) return;
     let nuevoId = null;
     const ok = await guardar(async () => {
-      const [fila] = await insertar('usuario', {dni:v.dni, nombre:v.nombre, correo:v.correo, foto_perfil:fotoRegistro,
-                                               fecha_nacimiento:v.fecha_nac, ciudad:v.ciudad, telefono:v.telefono});
+      const [fila] = await insertar('usuario', {nombre:v.nombre, correo:v.correo, foto_perfil:fotoRegistro,
+                                               fecha_nacimiento:v.fecha_nac, ciudad:v.ciudad});
       nuevoId = fila.id_usuario;
       await insertar('practica', v.deportes.map(d => ({id_usuario: nuevoId, id_deporte: d})));
     });
@@ -1198,7 +1194,7 @@ document.addEventListener('submit', async e => {
     if (ocupado) return;
     const esNuevo = fd.get('id_deporte') === 'nuevo';
     const v = { id_deporte:Number(fd.get('id_deporte')), nivel_minimo:fd.get('nivel_minimo'), descripcion:(fd.get('descripcion')||'').trim(), zona:fd.get('zona'),
-                fecha:fd.get('fecha'), hora:fd.get('hora'), duracion:Number(fd.get('duracion')), max_participantes:Number(fd.get('max_participantes')) };
+                fecha:fd.get('fecha'), hora:fd.get('hora'), duracion:Number(fd.get('duracion')), max_participantes:Number(fd.get('max_participantes')), min_participantes:Number(fd.get('min_participantes')) };
     const errs = {};
     if (esNuevo) { const nv = validarNombreDeporte(fd.get('nuevo_deporte')); if (nv.error) errs.nuevo_deporte = nv.error; }
     if (v.descripcion.length < 10) errs.descripcion = 'Cuenta un poco más (mínimo 10 caracteres).';
@@ -1206,6 +1202,8 @@ document.addEventListener('submit', async e => {
     if (!v.hora) errs.hora = 'Elige una hora.';
     if (!(v.duracion >= 15 && v.duracion <= 480)) errs.duracion = 'Entre 15 y 480 minutos.';
     if (!(Number.isInteger(v.max_participantes) && v.max_participantes >= 1 && v.max_participantes <= 30)) errs.max_participantes = 'Entre 1 y 30 personas.';
+    if (!(Number.isInteger(v.min_participantes) && v.min_participantes >= 2)) errs.min_participantes = 'Como mínimo 2 personas (tú y alguien más).';
+    else if (v.min_participantes > v.max_participantes + 1) errs.min_participantes = 'No puede ser mayor que las plazas más tú.';
     const nombres = fd.getAll('mat_nombre'), modos = fd.getAll('mat_modo');
     const prestas = [...f.querySelectorAll('[name=mat_presta]')].map(i => Number(i.value) || 0);
     const material = [];
@@ -1222,7 +1220,7 @@ document.addEventListener('submit', async e => {
     let nuevaId = null;
     const ok = await guardar(async () => {
       const [fila] = await insertar('quedada', {descripcion:v.descripcion, nivel_minimo:v.nivel_minimo, zona:v.zona,
-        max_participantes:v.max_participantes, material_necesario:material, id_deporte:v.id_deporte,
+        max_participantes:v.max_participantes, min_participantes:v.min_participantes, material_necesario:material, id_deporte:v.id_deporte,
         fecha:v.fecha, hora:v.hora, duracion:v.duracion, estado:'abierta', id_usuario:db.sesion});
       nuevaId = fila.id_quedada;
       if (!deportesDe(db.sesion).includes(v.id_deporte)) await insertar('practica', {id_usuario: db.sesion, id_deporte: v.id_deporte});

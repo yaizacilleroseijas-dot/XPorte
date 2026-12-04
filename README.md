@@ -8,7 +8,7 @@ Proyecto de la asignatura *Bases del método científico y de tecnologías en ac
 
 ## Pantallas
 
-- **Registro**: alta de usuario con DNI, nombre, correo, teléfono, fecha de nacimiento, ciudad, foto de perfil y deportes que practica.
+- **Registro**: alta de usuario con nombre, correo, fecha de nacimiento, ciudad, foto de perfil (opcional) y deportes que practica. No se piden DNI ni teléfono: solo los datos imprescindibles (minimización de datos, RGPD).
 - **Inicio**: puntos XP y nivel, próximas quedadas, quedadas recomendadas y resumen por deporte.
 - **Quedadas**: explorar, apuntarse, crear y organizar quedadas, con material necesario.
 - **Chats**: un chat de grupo por quedada (organizador + participantes).
@@ -17,7 +17,7 @@ Proyecto de la asignatura *Bases del método científico y de tecnologías en ac
 ## Reglas principales
 
 - Cada quedada tiene **un único organizador**; un usuario puede organizar unas quedadas y participar en otras.
-- Una quedada necesita **al menos 2 personas** (organizador incluido) para realizarse. Si no se realiza, nadie gana puntos.
+- Cada quedada tiene un **mínimo de personas** (por defecto 2, organizador incluido) que elige quien la organiza. Si no se realiza, nadie gana puntos.
 - Al finalizar una quedada: **+50 XP** por participar y **+80 XP** por organizar.
 
 ## Cómo probarla
