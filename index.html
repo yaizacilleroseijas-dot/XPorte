@@ -178,6 +178,9 @@ textarea.input{resize:vertical;min-height:72px}
 .chip span{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 12px;font-size:14px;font-weight:600;cursor:pointer;user-select:none}
 .chip input:checked + span{background:var(--navy);border-color:var(--navy);color:#fff}
 .chip input:focus-visible + span{outline:3px solid var(--xp);outline-offset:2px}
+.chip-mio .quitar{font-size:11px;opacity:.75;margin-left:2px}
+.chip-mio span:hover .quitar{opacity:1}
+.adddep{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:12px}
 .addsport{display:flex;gap:8px;margin-top:4px}
 .addsport .input{flex:1;min-width:0}
 .matlist{display:flex;flex-direction:column;gap:6px}
@@ -757,7 +760,10 @@ function renderPerfil(){
   const participadas = db.inscripciones.filter(i => i.id_usuario === me && i.estado === 'asistió').length;
   const hist = db.puntuaciones.filter(p => p.id_usuario === me);
   const mo = mediaOrganizador(me);
-  const depChips = deportesOrd().map(d => chip(d, misDeps.includes(d.id_deporte), 'data-action="toggle-dep"')).join('');
+  // Solo se ven los deportes que practicas (en orden alfabético); el resto aparece al pulsar "Añadir deporte"
+  const mios = deportesOrd().filter(d => misDeps.includes(d.id_deporte));
+  const otros = deportesOrd().filter(d => !misDeps.includes(d.id_deporte));
+  const depChips = mios.map(d => `<label class="chip chip-mio"><input type="checkbox" data-action="toggle-dep" value="${d.id_deporte}" checked aria-label="Quitar ${esc(d.nombre)}"><span><i class="dot" style="background:${d.color};margin:0"></i>${esc(d.nombre)}<b class="quitar" aria-hidden="true">✕</b></span></label>`).join('');
   return `
   <header class="profile-head">
     <label class="av-edit" for="perfil-foto" title="Cambiar foto de perfil">${avatar(u,92)}<span class="cam" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><input type="file" id="perfil-foto" accept="image/*" aria-label="Cambiar foto de perfil"></label>
@@ -772,9 +778,15 @@ function renderPerfil(){
   </div>
   <div class="pad">
     <section class="section">
-      <div class="section-h"><h2>Deportes que practicas</h2></div>
+      <div class="section-h"><h2>Deportes que practicas</h2><span class="count">${mios.length}</span></div>
       <div class="chips">${depChips}</div>
-      ${addSport('perfil')}
+      ${ui.anadirDep ? `<div class="adddep">
+          <div class="section-h"><h3 style="margin:0;font-size:15px">Elige los deportes que quieres añadir</h3></div>
+          ${otros.length ? `<div class="chips">${otros.map(d => chip(d, false, 'data-action="toggle-dep"')).join('')}</div>` : '<div class="count">Ya practicas todos los deportes de la lista.</div>'}
+          ${addSport('perfil')}
+          <button class="btn btn-ghost btn-sm" data-action="anadir-dep-toggle">Listo</button>
+        </div>`
+        : `<button class="btn btn-ghost" data-action="anadir-dep-toggle">+ Añadir deporte</button>`}
     </section>
     <section class="section">
       <div class="section-h"><h2>Historial de XP</h2><span class="count">${hist.length} registros</span></div>
@@ -1117,6 +1129,7 @@ const acciones = {
   go: el => { if (el.dataset.tab) ui.tab = el.dataset.tab; closeOverlay(); go(el.dataset.route); },
   'abrir-chat': el => openDetalle(Number(el.dataset.id), 'chat'),
   'det-tab': el => { ui.detTab = el.dataset.t; ui.confirm = null; refresh(); if (ui.detTab === 'chat') document.getElementById('chat-texto')?.focus(); },
+  'anadir-dep-toggle': () => { ui.anadirDep = !ui.anadirDep; render(); },
   'toggle-hist': () => { ui.histAbierto = !ui.histAbierto; render(); },
   // Apuntarse directamente desde la tarjeta (si hay material que traer, se pregunta en el detalle)
   'apuntar-rapido': el => { const q = quedada(Number(el.dataset.id)); if (!q) return;

@@ -12,7 +12,7 @@ Proyecto de la asignatura *Bases del método científico y de tecnologías en ac
 - **Inicio**: puntos XP y nivel con su historial desplegable, próximas quedadas, quedadas recomendadas y resumen por deporte.
 - **Quedadas**: explorar, apuntarse, crear y organizar quedadas, con material necesario.
 - **Detalle de la quedada**: dos pestañas, *Info* (criterios, material, participantes, valoraciones) y *Chat del grupo* (organizador + participantes).
-- **Perfil**: datos del usuario, deportes, valoración media como organizador/a e historial de XP.
+- **Perfil**: datos del usuario, sus deportes (solo los que practica, en orden alfabético; el resto aparece al pulsar *Añadir deporte*), valoración media como organizador/a e historial de XP.
 
 ### Pantallas autosuficientes
 
