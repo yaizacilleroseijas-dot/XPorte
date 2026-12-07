@@ -43,7 +43,9 @@ Abre `index.html` en un navegador (mejor en el móvil o con la ventana estrecha)
 ## Estructura
 
 ```
-index.html   → la aplicación completa (HTML, CSS y JavaScript)
+index.html                      → la aplicación completa (HTML, CSS y JavaScript)
+diagrama-entidad-relacion.png   → diagrama entidad-relación (imagen)
+diagrama-entidad-relacion.svg   → el mismo diagrama en vectorial, para ampliarlo sin perder calidad
 ```
 
 Los datos se guardan en una base de datos PostgreSQL en Supabase.
@@ -51,17 +53,33 @@ Los datos se guardan en una base de datos PostgreSQL en Supabase.
 
 ## Modelo de datos
 
-Entidades: USUARIO, DEPORTE, QUEDADA, MENSAJERÍA, PUNTUACIÓN y VALORACIÓN.
+![Diagrama entidad-relación de XPorte](diagrama-entidad-relacion.png)
 
-Relaciones: *practica* (USUARIO–DEPORTE, N:M), *se apunta* (USUARIO–QUEDADA, N:M), *organiza* (USUARIO–QUEDADA, 1:N), *es de* (DEPORTE–QUEDADA, 1:N), *contiene* (QUEDADA–MENSAJERÍA, 1:N), *escribe* (USUARIO–MENSAJERÍA, 1:N), *genera* (QUEDADA–PUNTUACIÓN, 1:N), *gana* (USUARIO–PUNTUACIÓN, 1:N), *valora* (USUARIO–QUEDADA, N:M, a través de VALORACIÓN).
+En naranja, lo que se ha añadido con las correcciones.
 
-Atributos nuevos:
+**Entidades:** USUARIO, DEPORTE, QUEDADA, MENSAJERÍA y PUNTUACIÓN.
+
+**Relaciones:**
+
+| Relación | Entre | Cardinalidad | Atributos propios |
+|---|---|---|---|
+| *practica* | USUARIO – DEPORTE | N:M | |
+| *organiza* | USUARIO – QUEDADA | 1:N | |
+| *se apunta* | USUARIO – QUEDADA | N:M | estado, material |
+| *valora* (nueva) | USUARIO – QUEDADA | N:M | estrellas (de 1 a 5), fecha |
+| *es de* | DEPORTE – QUEDADA | 1:N | |
+| *contiene* | QUEDADA – MENSAJERÍA | 1:N | |
+| *escribe* | USUARIO – MENSAJERÍA | 1:N | |
+| *genera* | QUEDADA – PUNTUACIÓN | 1:N | |
+| *gana* | USUARIO – PUNTUACIÓN | 1:N | |
+
+**Atributos nuevos:**
 
 - **QUEDADA**: `intensidad`, `requisitos`, `calentamiento`, `parte_principal`, `vuelta_calma`.
 - **PUNTUACIÓN**: `tipo` (`base` = por participar u organizar; `extra` = por buena organización).
-- **VALORACIÓN**: `id_usuario`, `id_quedada`, `estrellas` (de 1 a 5, ambos incluidos), `fecha`. Clave primaria (`id_usuario`, `id_quedada`): cada persona valora una sola vez cada quedada.
+- **valora**: `estrellas` (de 1 a 5, ambos incluidos) y `fecha`. En la base de datos es la tabla `valoracion`, con clave primaria (`id_usuario`, `id_quedada`): cada persona valora una sola vez cada quedada.
 
-Reglas que controla la base de datos:
+**Reglas que controla la base de datos:**
 
 - Solo se pueden valorar quedadas finalizadas y solo quien participó en ellas.
 - Al guardar una valoración de 4 o 5 estrellas, se suman +10 XP extra a quien organizó, hasta un máximo de +30 por quedada.
