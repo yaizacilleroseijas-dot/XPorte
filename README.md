@@ -9,16 +9,32 @@ Proyecto de la asignatura *Bases del método científico y de tecnologías en ac
 ## Pantallas
 
 - **Registro**: alta de usuario con nombre, correo, fecha de nacimiento, ciudad, foto de perfil (opcional) y deportes que practica. No se piden DNI ni teléfono: solo los datos imprescindibles (minimización de datos, RGPD).
-- **Inicio**: puntos XP y nivel, próximas quedadas, quedadas recomendadas y resumen por deporte.
+- **Inicio**: puntos XP y nivel con su historial desplegable, próximas quedadas, quedadas recomendadas y resumen por deporte.
 - **Quedadas**: explorar, apuntarse, crear y organizar quedadas, con material necesario.
-- **Chats**: un chat de grupo por quedada (organizador + participantes).
-- **Perfil**: datos del usuario, deportes e historial de XP.
+- **Detalle de la quedada**: dos pestañas, *Info* (criterios, material, participantes, valoraciones) y *Chat del grupo* (organizador + participantes).
+- **Perfil**: datos del usuario, deportes, valoración media como organizador/a e historial de XP.
+
+### Pantallas autosuficientes
+
+Cada pantalla permite terminar la tarea sin ir a otra:
+
+- Te apuntas desde la propia tarjeta de la quedada (botón *Apuntarme*), en Inicio o en Explorar.
+- El chat está dentro del detalle de la quedada: lees la información y hablas con el grupo en la misma ventana.
+- La barra inferior tiene 3 pestañas (Inicio, Quedadas, Perfil); los mensajes nuevos se avisan en la tarjeta de cada quedada.
+- El historial de XP se despliega desde la tarjeta de puntos del Inicio.
 
 ## Reglas principales
 
 - Cada quedada tiene **un único organizador**; un usuario puede organizar unas quedadas y participar en otras.
 - Cada quedada tiene un **mínimo de personas** (por defecto 2, organizador incluido) que elige quien la organiza. Si no se realiza, nadie gana puntos.
+- Al crear una quedada es **obligatorio** indicar sus criterios, para que quien se apunte sepa a qué se enfrenta:
+  - nivel mínimo (Principiante, Intermedio o Avanzado; la app explica qué significa cada uno),
+  - intensidad (baja, moderada o alta),
+  - requisitos para apuntarse,
+  - contenido de la sesión: calentamiento, parte principal y vuelta a la calma.
 - Al finalizar una quedada: **+50 XP** por participar y **+80 XP** por organizar.
+- **Valoración obligatoria**: cada participante tiene que valorar de **1 a 5 estrellas** cómo se organizó la quedada. Hasta que no lo hace, la app no le deja seguir.
+- **Puntos extra por buena organización**: cada valoración de 4 o 5 estrellas suma **+10 XP** a quien organizó (máximo +30 XP por quedada). Lo calcula la propia base de datos.
 
 ## Cómo probarla
 
@@ -28,11 +44,24 @@ Abre `index.html` en un navegador (mejor en el móvil o con la ventana estrecha)
 
 ```
 index.html   → la aplicación completa (HTML, CSS y JavaScript)
-logos/       → logotipo e icono de XPorte
 ```
+
+Los datos se guardan en una base de datos PostgreSQL en Supabase.
 
 
 ## Modelo de datos
 
-Entidades: USUARIO, DEPORTE, QUEDADA, MENSAJERÍA y PUNTUACIÓN.
-Relaciones: *practica* (USUARIO–DEPORTE, N:M), *se apunta* (USUARIO–QUEDADA, N:M), *organiza* (USUARIO–QUEDADA, 1:N), *es de* (DEPORTE–QUEDADA, 1:N), *contiene* (QUEDADA–MENSAJERÍA, 1:N), *escribe* (USUARIO–MENSAJERÍA, 1:N), *genera* (QUEDADA–PUNTUACIÓN, 1:N) y *gana* (USUARIO–PUNTUACIÓN, 1:N).
+Entidades: USUARIO, DEPORTE, QUEDADA, MENSAJERÍA, PUNTUACIÓN y VALORACIÓN.
+
+Relaciones: *practica* (USUARIO–DEPORTE, N:M), *se apunta* (USUARIO–QUEDADA, N:M), *organiza* (USUARIO–QUEDADA, 1:N), *es de* (DEPORTE–QUEDADA, 1:N), *contiene* (QUEDADA–MENSAJERÍA, 1:N), *escribe* (USUARIO–MENSAJERÍA, 1:N), *genera* (QUEDADA–PUNTUACIÓN, 1:N), *gana* (USUARIO–PUNTUACIÓN, 1:N), *valora* (USUARIO–QUEDADA, N:M, a través de VALORACIÓN).
+
+Atributos nuevos:
+
+- **QUEDADA**: `intensidad`, `requisitos`, `calentamiento`, `parte_principal`, `vuelta_calma`.
+- **PUNTUACIÓN**: `tipo` (`base` = por participar u organizar; `extra` = por buena organización).
+- **VALORACIÓN**: `id_usuario`, `id_quedada`, `estrellas` (de 1 a 5, ambos incluidos), `fecha`. Clave primaria (`id_usuario`, `id_quedada`): cada persona valora una sola vez cada quedada.
+
+Reglas que controla la base de datos:
+
+- Solo se pueden valorar quedadas finalizadas y solo quien participó en ellas.
+- Al guardar una valoración de 4 o 5 estrellas, se suman +10 XP extra a quien organizó, hasta un máximo de +30 por quedada.

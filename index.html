@@ -290,6 +290,7 @@ textarea.input{resize:vertical;min-height:72px}
 
 .foot-space{height:24px}
 .toast.err{background:var(--danger);color:#fff}
+.phone:has(#form-valorar) .toast{bottom:auto;top:16px}
 body.ocupado, body.ocupado *{cursor:progress!important}
 .boot{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:32px;background:var(--navy);color:#fff}
 .boot h2{font-family:var(--display);font-size:26px;margin:0;text-wrap:balance}
@@ -299,6 +300,44 @@ body.ocupado, body.ocupado *{cursor:progress!important}
 @keyframes giro{to{transform:rotate(360deg)}}
 .dbnote{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;color:var(--muted);margin:2px 0 0}
 .dbdot{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px #d5efe3}
+
+/* Tarjeta con acción rápida (apuntarse sin abrir el detalle) */
+div.qcard{cursor:pointer}
+div.qcard:focus-visible{outline:3px solid var(--xp);outline-offset:2px}
+.qquick{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
+.qquick .btn{width:auto;padding:7px 14px;font-size:13.5px}
+.qchat{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--ok)}
+.int{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--bg);color:var(--ink)}
+.int-Baja{background:#e2f4ec;color:#145f43}.int-Moderada{background:#fff1d6;color:#7a5300}.int-Alta{background:#fbe2df;color:#8f2722}
+/* Pestañas Info / Chat dentro del detalle */
+.dtabs{display:flex;gap:4px;margin:0 18px;background:var(--bg);border-radius:12px;padding:4px}
+.dtabs button{flex:1;border:0;background:none;padding:8px 4px;border-radius:9px;font-weight:700;font-size:14px;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:6px}
+.dtabs button[aria-pressed="true"]{background:var(--surface);color:var(--navy);box-shadow:0 1px 3px rgba(16,32,47,.12)}
+.sheet.conchat{display:flex;flex-direction:column;height:92%;overflow:hidden}
+.sheet.conchat .chatview{flex:1;min-height:0;margin-top:10px}
+/* Criterios de la quedada */
+.crit{background:var(--bg);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.crit h4{margin:0;font-size:13px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted)}
+.crit p{margin:0;font-size:14px}
+.fases{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.fases li{display:flex;gap:10px;font-size:14px}
+.fases li b{flex:0 0 96px;font-size:12.5px;color:var(--navy)}
+.nivinfo{background:#eaf2fb;border-radius:12px;padding:10px 12px;font-size:13px;color:#16426d}
+/* Valoraciones */
+.stars{display:flex;gap:6px;justify-content:center}
+.stars input{position:absolute;opacity:0;pointer-events:none}
+.stars label{font-size:40px;line-height:1;color:#d5dce4;cursor:pointer;transition:transform .1s}
+.stars label:hover{transform:scale(1.12)}
+.stars:has(input:checked) label{color:#f5b301}
+.stars input:checked ~ label ~ label, .stars input:checked + label ~ label{color:#d5dce4}
+.stars input:focus-visible + label{outline:2px solid var(--navy);border-radius:6px}
+.estrellas{color:#f5b301;letter-spacing:1px}
+.estrellas .off{color:#d5dce4}
+.valnote{text-align:center;font-size:13.5px;color:var(--muted);min-height:20px;margin:0}
+.histbox summary{cursor:pointer;font-weight:700;font-size:14px;color:#fff;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.histbox summary::-webkit-details-marker{display:none}
+.histbox[open] summary .chev{transform:rotate(180deg)}
+.histbox .hist{margin-top:10px;color:var(--ink)}
 
 
 @keyframes fade{from{opacity:0}to{opacity:1}}
@@ -314,9 +353,7 @@ body.ocupado, body.ocupado *{cursor:progress!important}
     <button data-action="go" data-route="inicio" id="tab-inicio">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</button>
     <button data-action="go" data-route="quedadas" id="tab-quedadas">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><circle cx="12" cy="15.5" r="2"/></svg>Quedadas</button>
-    <button data-action="go" data-route="chats" id="tab-chats">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14.5h4"/></svg>Chats<span class="tbadge" id="badge-chats" hidden></span></button>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><circle cx="12" cy="15.5" r="2"/></svg>Quedadas<span class="tbadge" id="badge-chats" hidden></span></button>
     <button data-action="go" data-route="perfil" id="tab-perfil">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Perfil</button>
   </nav>
@@ -327,7 +364,17 @@ body.ocupado, body.ocupado *{cursor:progress!important}
 /* ============ Constantes del modelo ============ */
 const XP_PARTICIPA = 50;
 const XP_ORGANIZA = 80;
+const XP_VALORACION = 10;   // extra para quien organiza por cada valoración de 4 o 5 estrellas
+const XP_EXTRA_MAX = 30;    // máximo de XP extra por quedada
 const NIVELES = ['Principiante','Intermedio','Avanzado'];
+/* Qué significa cada nivel: se muestra al crear la quedada para que quien organiza sepa qué contenido poner */
+const NIVEL_INFO = {
+  'Principiante': 'Para quien empieza o vuelve a hacer deporte. Técnica básica, ritmo cómodo y pausas. Ejemplo (running): 30-40 min de carrera continua a ritmo en el que se puede hablar.',
+  'Intermedio': 'Para quien practica con regularidad y domina la técnica básica. Ejercicios con intensidad media-alta. Ejemplo (running): series de 800 m a ritmo de 5 km.',
+  'Avanzado': 'Para quien entrena a menudo y compite o quiere competir. Volumen e intensidad altos. Ejemplo (ciclismo): 60 km a 28 km/h con subidas.'
+};
+const INTENSIDADES = ['Baja','Moderada','Alta'];
+const INT_INFO = {'Baja':'se puede hablar sin esfuerzo','Moderada':'se habla con frases cortas','Alta':'cuesta hablar'};
 const CIUDADES = ['A Coruña','Arteixo','Culleredo','Oleiros','Ferrol','Santiago de Compostela','Lugo','Vigo'];
 const ZONAS = ['Paseo Marítimo','Riazor','Orzán','Santa Margarita','Campus de Elviña','Monte San Pedro','Torre de Hércules','Los Rosales','Matogrande','Bastiagueiro'];
 const RANGOS = [{n:'Novato',min:0},{n:'Activo',min:300},{n:'Deportista',min:700},{n:'Atleta',min:1200},{n:'Élite',min:2000}];
@@ -420,7 +467,7 @@ const borrar    = (t, filtro)     => api('DELETE', t, {query: filtro});
 
 let local = {sesion: null, leidos: {}};
 try { Object.assign(local, JSON.parse(localStorage.getItem(LOCAL_KEY)) || {}); } catch(e) {}
-let db = {deportes: [], usuarios: [], practica: [], quedadas: [], inscripciones: [], puntuaciones: [], mensajes: [],
+let db = {deportes: [], usuarios: [], practica: [], quedadas: [], inscripciones: [], puntuaciones: [], mensajes: [], valoraciones: [],
           leidos: local.leidos || {}, sesion: local.sesion || null};
 const save = () => { try { localStorage.setItem(LOCAL_KEY, JSON.stringify({sesion: db.sesion, leidos: db.leidos})); } catch(e) {} };
 const ui = { tab:'explorar', fDep:'todos', fNiv:'todos', detalle:null, confirm:null };
@@ -431,10 +478,10 @@ const tsDe = v => Date.parse(String(v).replace(/(\.\d{3})\d+/, '$1'));
 
 // Descarga todas las tablas y las traduce al formato que usa la app
 async function recargar(){
-  const [dep_, usu, pra, que, sea, pun, men] = await Promise.all([
+  const [dep_, usu, pra, que, sea, pun, men, val] = await Promise.all([
     leer('deporte', 'order=id_deporte'), leer('usuario', 'order=id_usuario'), leer('practica'),
     leer('quedada', 'order=id_quedada'), leer('se_apunta'), leer('puntuacion'),
-    leer('mensajeria', 'order=fecha_hora,id_mensaje')
+    leer('mensajeria', 'order=fecha_hora,id_mensaje'), leer('valoracion')
   ]);
   const nuevo = {
     deportes: dep_.map(x => ({id_deporte:x.id_deporte, nombre:x.nombre, color:colorDeporte(x.id_deporte, x.nombre),
@@ -445,9 +492,12 @@ async function recargar(){
     quedadas: que.map(x => ({id_quedada:x.id_quedada, descripcion:x.descripcion, nivel_minimo:x.nivel_minimo, zona:x.zona,
                              max_participantes:x.max_participantes, min_participantes:x.min_participantes || MIN_DEFECTO, material:Array.isArray(x.material_necesario) ? x.material_necesario : [],
                              id_deporte:x.id_deporte, fecha:fechaTxt(x.fecha), hora:String(x.hora).slice(0,5), duracion:x.duracion,
-                             estado:x.estado, id_usuario:x.id_usuario})),
+                             estado:x.estado, id_usuario:x.id_usuario,
+                             requisitos:x.requisitos || '', calentamiento:x.calentamiento || '', parte_principal:x.parte_principal || '',
+                             vuelta_calma:x.vuelta_calma || '', intensidad:x.intensidad || ''})),
     inscripciones: sea.map(x => ({id_usuario:x.id_usuario, id_quedada:x.id_quedada, estado:x.estado, material:x.material || {}})),
-    puntuaciones: pun.map(x => ({id:x.id_puntuacion, id_usuario:x.id_usuario, id_quedada:x.id_quedada, xp:x.puntuacion_xp, fecha:fechaTxt(x.fecha)})),
+    puntuaciones: pun.map(x => ({id:x.id_puntuacion, id_usuario:x.id_usuario, id_quedada:x.id_quedada, xp:x.puntuacion_xp, fecha:fechaTxt(x.fecha), tipo:x.tipo || 'base'})),
+    valoraciones: (val || []).map(x => ({id_usuario:x.id_usuario, id_quedada:x.id_quedada, estrellas:x.estrellas, fecha:fechaTxt(x.fecha)})),
     mensajes: men.map(x => ({id:x.id_mensaje, id_quedada:x.id_quedada, id_usuario:x.id_usuario, texto:x.texto, ts:tsDe(x.fecha_hora)}))
   };
   const firma = JSON.stringify(nuevo);
@@ -511,6 +561,24 @@ function diaChat(ts){
 }
 const matPorTraer = q => (q.material || []).filter(m => m.modo === 'cada');
 const ordenar = (a,b) => (a.fecha+a.hora).localeCompare(b.fecha+b.hora);
+/* Valoraciones: cada participante valora OBLIGATORIAMENTE cada quedada finalizada (1 a 5 estrellas) */
+const miValoracion = (qid, uid) => db.valoraciones.find(v => v.id_quedada === qid && v.id_usuario === uid);
+const valoracionesDe = qid => db.valoraciones.filter(v => v.id_quedada === qid);
+// Media de las valoraciones que ha recibido alguien como organizador/a
+function mediaOrganizador(uid){
+  const ids = db.quedadas.filter(q => q.id_usuario === uid).map(q => q.id_quedada);
+  const vs = db.valoraciones.filter(v => ids.includes(v.id_quedada));
+  return {n: vs.length, media: vs.length ? vs.reduce((s,v) => s + v.estrellas, 0) / vs.length : 0};
+}
+// Quedadas finalizadas en las que participaste y que aún no has valorado
+const pendientesValorar = uid => db.quedadas.filter(q => q.estado === 'finalizada' && estaApuntado(q, uid) && !miValoracion(q.id_quedada, uid)).sort(ordenar);
+const estrellasTxt = n => `<span class="estrellas" aria-label="${n} de 5 estrellas">${'★'.repeat(n)}<span class="off">${'★'.repeat(5-n)}</span></span>`;
+const mediaTxt = m => m.n ? `★ ${m.media.toFixed(1).replace('.',',')} (${m.n})` : 'Sin valoraciones';
+const xpDeQuedada = (uid, qid) => db.puntuaciones.filter(p => p.id_usuario === uid && p.id_quedada === qid).reduce((s,p) => s + p.xp, 0);
+const criteriosCompletos = q => q.requisitos && q.calentamiento && q.parte_principal && q.vuelta_calma && q.intensidad;
+const intTag = i => i ? `<span class="int int-${i}">Intensidad ${i.toLowerCase()}</span>` : '';
+// ¿Se puede apuntar desde la tarjeta?
+const puedeApuntarse = (q, uid) => q.estado === 'abierta' && esFutura(q) && q.id_usuario !== uid && !estaApuntado(q, uid) && inscritos(q).length < q.max_participantes;
 function rango(xp){
   let i = 0; RANGOS.forEach((r,k) => { if (xp >= r.min) i = k; });
   const sig = RANGOS[i+1];
@@ -532,14 +600,22 @@ function cardQuedada(q){
   const d = dep(q.id_deporte), me = db.sesion;
   const rol = q.id_usuario === me ? 'Organizas' : (estaApuntado(q,me) ? 'Apuntada/o' : '');
   const day = parseYmd(q.fecha).getDate();
-  return `<button class="qcard" data-action="detalle" data-id="${q.id_quedada}" style="--sport:${d.color}">
+  const nl = esMiembro(q, me) ? noLeidos(me, q.id_quedada) : 0;
+  const pend = q.estado === 'finalizada' && estaApuntado(q, me) && !miValoracion(q.id_quedada, me);
+  // La tarjeta abre el detalle; el botón de dentro permite apuntarse o ir al chat sin pasar por otra pantalla
+  const rapido = puedeApuntarse(q, me)
+    ? `<button class="btn btn-primary btn-sm" data-action="apuntar-rapido" data-id="${q.id_quedada}">Apuntarme · +${XP_PARTICIPA} XP</button>`
+    : esMiembro(q, me) && q.estado === 'abierta'
+      ? `<button class="btn btn-ghost btn-sm" data-action="abrir-chat" data-id="${q.id_quedada}">${chatIcon} Chat${nl ? ` <span class="nbadge">${nl}</span>` : ''}</button>` : '';
+  return `<div class="qcard" role="button" tabindex="0" data-action="detalle" data-id="${q.id_quedada}" style="--sport:${d.color}">
     <span class="qdate"><span class="dow">${fDow(q.fecha)}</span><span class="dnum">${day}</span><span class="mon">${fMon(q.fecha)}</span></span>
     <span class="qbody">
       <span class="qtop"><span class="sport">${esc(d.nombre)}</span>${pillEstado(estadoVisible(q))}</span>
       <span class="qdesc">${esc(q.descripcion)}</span>
       <span class="qmeta">${q.hora} · ${durTxt(q.duracion)} · ${esc(q.zona)}</span>
-      <span class="qfoot"><span style="display:flex;gap:6px;flex-wrap:wrap">${lvlTag(q.nivel_minimo)}${q.estado==='abierta' && !llegaMinimo(q) ? '<span class="pill pill-cancelada">Falta gente</span>' : ''}${q.estado==='abierta' && faltaMaterial(q) ? '<span class="pill pill-completa">Falta material</span>' : ''}</span><span class="plazas">${rol ? `<span class="pill pill-rol">${rol}</span> ` : ''}${inscritos(q).length}/${q.max_participantes} plazas</span></span>
-    </span></button>`;
+      <span class="qfoot"><span style="display:flex;gap:6px;flex-wrap:wrap">${lvlTag(q.nivel_minimo)}${intTag(q.intensidad)}${q.estado==='abierta' && !llegaMinimo(q) ? '<span class="pill pill-cancelada">Falta gente</span>' : ''}${q.estado==='abierta' && faltaMaterial(q) ? '<span class="pill pill-completa">Falta material</span>' : ''}${pend ? '<span class="pill pill-completa">Valoración pendiente</span>' : ''}</span><span class="plazas">${rol ? `<span class="pill pill-rol">${rol}</span> ` : ''}${inscritos(q).length}/${q.max_participantes} plazas</span></span>
+      ${rapido ? `<span class="qquick">${rapido}</span>` : ''}
+    </span></div>`;
 }
 
 function xpCard(uid){
@@ -548,8 +624,17 @@ function xpCard(uid){
     <div class="xprow"><div><div style="font-size:13px;color:#c9d8ea;font-weight:600;margin-bottom:6px">Tu puntuación total</div><div class="xpnum">${xp}<small>XP</small></div></div>
     <span class="lvl-badge">Nivel ${r.num} · ${r.nombre}</span></div>
     <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(r.prog*100)}"><span style="width:${Math.round(r.prog*100)}%"></span></div>
-    <div class="xpnote">${r.sig ? `Te faltan <b style="color:#fff">${r.sig-xp} XP</b> para llegar a ${r.sigNombre}.` : 'Has alcanzado el nivel máximo.'} Participar suma +${XP_PARTICIPA} XP y organizar +${XP_ORGANIZA} XP, siempre que la quedada llegue a su mínimo de personas.</div>
+    <div class="xpnote">${r.sig ? `Te faltan <b style="color:#fff">${r.sig-xp} XP</b> para llegar a ${r.sigNombre}.` : 'Has alcanzado el nivel máximo.'} Participar suma +${XP_PARTICIPA} XP y organizar +${XP_ORGANIZA} XP, siempre que la quedada llegue a su mínimo de personas. Cada valoración de 4 o 5 estrellas a una quedada tuya suma +${XP_VALORACION} XP extra (máx. +${XP_EXTRA_MAX}).</div>
+    <details class="histbox"${ui.histAbierto ? ' open' : ''}><summary data-action="toggle-hist">Ver de dónde salen tus XP <span class="chev">▾</span></summary>${histHtml(uid)}</details>
   </div>`;
+}
+// Historial de XP (se usa en Inicio y en Perfil)
+function histHtml(uid){
+  const hist = db.puntuaciones.filter(p => p.id_usuario === uid).sort((a,b) => b.fecha.localeCompare(a.fecha) || b.id - a.id);
+  if (!hist.length) return `<div class="empty">Aún no tienes puntos. Apúntate a una quedada y gana tus primeros ${XP_PARTICIPA} XP.</div>`;
+  return `<div class="hist">${hist.map(p => { const q = quedada(p.id_quedada); if (!q) return ''; const d = dep(q.id_deporte), org = q.id_usuario === uid;
+    const titulo = p.tipo === 'extra' ? `Extra por buena organización · ${esc(d.nombre)}` : `${org ? 'Organizaste' : 'Participaste en'} ${esc(d.nombre)}`;
+    return `<div class="hrow"><i class="dot" style="background:${d.color};margin:0;width:12px;height:12px"></i><div class="t"><b>${titulo}</b><span>${fCorta(p.fecha)} · ${esc(q.zona)}</span></div><span class="x">+${p.xp}</span></div>`; }).join('')}</div>`;
 }
 
 /* ============ Pantallas ============ */
@@ -670,13 +755,15 @@ function renderPerfil(){
   const u = yo(), me = u.id_usuario, xp = xpTotal(me), r = rango(xp), misDeps = deportesDe(me);
   const organizadas = db.quedadas.filter(q => q.id_usuario === me).length;
   const participadas = db.inscripciones.filter(i => i.id_usuario === me && i.estado === 'asistió').length;
-  const hist = db.puntuaciones.filter(p => p.id_usuario === me).sort((a,b) => b.fecha.localeCompare(a.fecha) || b.id - a.id);
+  const hist = db.puntuaciones.filter(p => p.id_usuario === me);
+  const mo = mediaOrganizador(me);
   const depChips = deportesOrd().map(d => chip(d, misDeps.includes(d.id_deporte), 'data-action="toggle-dep"')).join('');
   return `
   <header class="profile-head">
     <label class="av-edit" for="perfil-foto" title="Cambiar foto de perfil">${avatar(u,92)}<span class="cam" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><input type="file" id="perfil-foto" accept="image/*" aria-label="Cambiar foto de perfil"></label>
     <div class="name">${esc(u.nombre)}</div>
     <div class="meta">${esc(u.ciudad)} · ${edad(u.fecha_nac)} años · Nivel ${r.num} ${r.nombre}</div>
+    <div class="meta" style="margin-top:4px">Como organizador/a: <b style="color:#ffd27a">${mediaTxt(mo)}</b></div>
   </header>
   <div class="stats">
     <div class="stat xp"><b>${xp}</b><span>XP total</span></div>
@@ -691,9 +778,7 @@ function renderPerfil(){
     </section>
     <section class="section">
       <div class="section-h"><h2>Historial de XP</h2><span class="count">${hist.length} registros</span></div>
-      ${hist.length ? `<div class="hist">${hist.map(p => { const q = quedada(p.id_quedada), d = dep(q.id_deporte), org = q.id_usuario === me;
-        return `<div class="hrow"><i class="dot" style="background:${d.color};margin:0;width:12px;height:12px"></i><div class="t"><b>${org?'Organizaste':'Participaste en'} ${esc(d.nombre)}</b><span>${fCorta(p.fecha)} · ${esc(q.zona)}</span></div><span class="x">+${p.xp}</span></div>`; }).join('')}</div>`
-        : `<div class="empty">Aún no tienes puntos. Apúntate a una quedada y gana tus primeros ${XP_PARTICIPA} XP.</div>`}
+      ${histHtml(me)}
     </section>
     <section class="section">
       <div class="section-h"><h2>Tus datos</h2></div>
@@ -716,30 +801,8 @@ const chatAv = (q, size=46) => { const d = dep(q.id_deporte); const ini = d.nomb
   return `<span class="chatav" style="width:${size}px;height:${size}px;background:${d.color}" aria-hidden="true">${esc(ini)}</span>`; };
 const chatTitulo = q => `${dep(q.id_deporte).nombre} · ${q.zona}`;
 
-function renderChats(){
-  const me = db.sesion;
-  if (ui.chat && quedada(ui.chat) && esMiembro(quedada(ui.chat), me)) return renderChat(quedada(ui.chat));
-  ui.chat = null;
-  const lista = chatsDe(me);
-  return `
-  <header class="topbar"><div><h1>Chats</h1><div class="sub">Un grupo por cada quedada en la que estás</div></div></header>
-  <div class="pad" style="padding-top:14px">
-    ${lista.length ? `<div class="chatlist">${lista.map(({q,ult}) => {
-      const nl = noLeidos(me, q.id_quedada);
-      const quien = ult ? (ult.id_usuario === null ? '' : ult.id_usuario === me ? 'Tú: ' : primerNombre(ult.id_usuario)+': ') : '';
-      return `<button class="chatitem" data-action="abrir-chat" data-id="${q.id_quedada}">
-        ${chatAv(q)}
-        <span class="chatbody">
-          <span class="chattop"><b>${esc(chatTitulo(q))}</b><span class="chattime ${nl?'new':''}">${ult ? hora(ult.ts) : ''}</span></span>
-          <span class="chatlast ${nl?'new':''}">${ult ? esc(quien + ult.texto) : 'Sin mensajes'}</span>
-          <span class="chatsub"><span>${fDow(q.fecha)} ${parseYmd(q.fecha).getDate()} ${fMon(q.fecha)} · ${miembros(q).length} ${miembros(q).length === 1 ? 'miembro' : 'miembros'}</span>${q.estado !== 'abierta' ? pillEstado(q.estado) : (nl ? `<span class="nbadge">${nl}</span>` : '')}</span>
-        </span></button>`; }).join('')}</div>`
-    : `<div class="empty">Todavía no estás en ningún chat. Apúntate a una quedada u organiza una y entrarás automáticamente en su grupo.<br><button class="link" data-action="go" data-route="quedadas">Ver quedadas</button></div>`}
-    <div class="foot-space"></div>
-  </div>`;
-}
-
-function renderChat(q){
+// Chat de grupo de una quedada. Va dentro del detalle (pestaña "Chat"), sin cambiar de pantalla
+function chatPanel(q){
   const me = db.sesion; marcarLeido(me, q.id_quedada); save();
   const msgs = msgsDe(q.id_quedada);
   let html = '', diaPrev = '';
@@ -747,24 +810,17 @@ function renderChat(q){
     const dia = diaChat(m.ts);
     if (dia !== diaPrev) { html += `<div class="daysep"><span>${dia}</span></div>`; diaPrev = dia; }
     if (m.id_usuario === null) { html += `<div class="sysmsg">${esc(m.texto)}</div>`; return; }
-    const mio = m.id_usuario === me, u = usuario(m.id_usuario);
+    const mio = m.id_usuario === me, u = usuario(m.id_usuario) || {id_usuario:0, nombre:'Usuario'};
     const prev = msgs[k-1], seguido = prev && prev.id_usuario === m.id_usuario && diaChat(prev.ts) === dia;
     const t = new Date(m.ts);
     html += `<div class="msg ${mio?'mine':''} ${seguido?'cont':''}">
       ${!mio ? (seguido ? '<span class="avsp"></span>' : avatar(u,30)) : ''}
       <div class="bubble">${!mio && !seguido ? `<span class="who" style="color:${AV_COLORS[u.id_usuario % AV_COLORS.length]}">${esc(u.nombre.split(' ')[0])}${u.id_usuario === q.id_usuario ? ' · organiza' : ''}</span>` : ''}${esc(m.texto)}<span class="mt">${pad2(t.getHours())}:${pad2(t.getMinutes())}</span></div></div>`;
   });
-  const typing = ui.escribiendo && ui.escribiendo.qid === q.id_quedada ? `<div class="sysmsg typing">${esc(primerNombre(ui.escribiendo.uid))} está escribiendo…</div>` : '';
   return `<div class="chatview">
-    <header class="chathead">
-      <button class="x-btn" data-action="chat-back" aria-label="Volver a chats"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-      ${chatAv(q,40)}
-      <div class="chinfo"><b>${esc(chatTitulo(q))}</b><span>${fDow(q.fecha)} ${parseYmd(q.fecha).getDate()} ${fMon(q.fecha)} · ${q.hora} · ${miembros(q).map(primerNombre).join(', ')}</span></div>
-      <button class="btn btn-ghost btn-sm" data-action="detalle" data-id="${q.id_quedada}" style="border-color:rgba(255,255,255,.3);color:#fff">Quedada</button>
-    </header>
-    <div class="msgs" id="msgs">${html}${typing}</div>
+    <div class="msgs" id="msgs">${html || '<div class="sysmsg">Todavía no hay mensajes.</div>'}</div>
     <form class="chatinput" id="form-chat" autocomplete="off">
-      <input class="input" id="chat-texto" name="texto" maxlength="300" placeholder="Escribe un mensaje…" aria-label="Mensaje">
+      <input class="input" id="chat-texto" name="texto" maxlength="300" placeholder="Escribe al grupo…" aria-label="Mensaje">
       <button class="btn btn-primary btn-sm" type="submit" aria-label="Enviar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button>
     </form>
   </div>`;
@@ -776,7 +832,9 @@ function renderDetalle(){
   const d = dep(q.id_deporte), me = db.sesion, org = usuario(q.id_usuario);
   const ins = inscritos(q), n = ins.length, est = estadoVisible(q);
   const soyOrg = q.id_usuario === me, apuntado = estaApuntado(q,me);
-  const ganado = db.puntuaciones.find(p => p.id_usuario === me && p.id_quedada === q.id_quedada);
+  const ganado = xpDeQuedada(me, q.id_quedada);
+  const miembro = esMiembro(q, me), verChat = miembro && ui.detTab === 'chat';
+  const vals = valoracionesDe(q.id_quedada), mia = miValoracion(q.id_quedada, me);
   let acciones = '';
   const porTraer = matPorTraer(q);
   const miIns = db.inscripciones.find(i => i.id_quedada === q.id_quedada && i.id_usuario === me);
@@ -789,7 +847,7 @@ function renderDetalle(){
       <button class="btn btn-primary" type="submit">${miIns ? 'Guardar cambios' : 'Confirmar y apuntarme'}</button>
       <button class="btn btn-ghost" type="button" data-action="confirm" data-c="">Volver</button></form>`;
   } else if (ui.confirm === 'finalizar'){
-    acciones = `<div class="confirm"><p><b>¿Finalizar la quedada?</b> Se sumarán ${XP_PARTICIPA} XP a cada una de las ${n} personas apuntadas y ${XP_ORGANIZA} XP a ti como organizador/a. No se puede deshacer.</p>
+    acciones = `<div class="confirm"><p><b>¿Finalizar la quedada?</b> Se sumarán ${XP_PARTICIPA} XP a cada una de las ${n} personas apuntadas y ${XP_ORGANIZA} XP a ti como organizador/a. Después, cada participante tendrá que valorar la quedada de 1 a 5 estrellas: por cada 4 o 5 estrellas ganarás +${XP_VALORACION} XP extra (máx. +${XP_EXTRA_MAX}). No se puede deshacer.</p>
       <button class="btn btn-xp" data-action="finalizar">Sí, finalizar y repartir XP</button><button class="btn btn-ghost" data-action="confirm" data-c="">Volver</button></div>`;
   } else if (ui.confirm === 'norealizada'){
     acciones = `<div class="confirm"><p><b>¿Cerrar como no realizada?</b> No se ha llegado al mínimo de ${minDe(q)} personas, así que nadie ganará XP. No se puede deshacer.</p>
@@ -798,7 +856,13 @@ function renderDetalle(){
     acciones = `<div class="confirm"><p><b>¿Cancelar la quedada?</b> Las personas apuntadas verán que se ha cancelado y nadie ganará XP.</p>
       <button class="btn btn-danger" data-action="cancelar">Sí, cancelar quedada</button><button class="btn btn-ghost" data-action="confirm" data-c="">Volver</button></div>`;
   } else if (q.estado === 'finalizada'){
-    acciones = ganado ? `<div class="xpinfo">Quedada finalizada. Ganaste <b>+${ganado.xp} XP</b> el ${fCorta(ganado.fecha)}.</div>` : `<div class="xpinfo">Esta quedada ya ha finalizado.</div>`;
+    const media = vals.length ? vals.reduce((s,v) => s + v.estrellas, 0) / vals.length : 0;
+    const extra = db.puntuaciones.find(p => p.id_quedada === q.id_quedada && p.tipo === 'extra');
+    acciones = `<div class="xpinfo">Quedada finalizada.${ganado ? ` Ganaste <b>+${ganado} XP</b>.` : ''}</div>
+      <div class="crit"><h4>Valoraciones de la organización</h4>
+        <p>${vals.length ? `${estrellasTxt(Math.round(media))} <b>${media.toFixed(1).replace('.',',')}</b> de media · ${vals.length} de ${n} ${n === 1 ? 'participante ha' : 'participantes han'} valorado` : 'Nadie ha valorado todavía.'}</p>
+        ${mia ? `<p>Tu valoración: ${estrellasTxt(mia.estrellas)}</p>` : ''}
+        <p style="font-size:13px;color:var(--muted)">${extra ? `${soyOrg ? 'Has' : esc(primerNombre(q.id_usuario)) + ' ha'} ganado <b>+${extra.xp} XP extra</b> por buena organización.` : `Cada valoración de 4 o 5 estrellas da +${XP_VALORACION} XP extra a quien organiza (máx. +${XP_EXTRA_MAX}).`}</p></div>`;
   } else if (q.estado === 'no realizada'){
     acciones = `<div class="xpinfo" style="background:#fbe9e8;border-color:#f1c4c1;color:var(--danger)">La quedada no se realizó porque no llegó al mínimo de ${minDe(q)} personas. Nadie ganó XP.</div>`;
   } else if (q.estado === 'cancelada'){
@@ -818,12 +882,29 @@ function renderDetalle(){
   } else {
     acciones = `<div class="xpinfo">Participar en esta quedada te dará <b>+${XP_PARTICIPA} XP</b>. Al apuntarte entrarás en el chat del grupo.</div><button class="btn btn-primary" ${porTraer.length ? 'data-action="confirm" data-c="material"' : 'data-action="apuntar"'}>Apuntarme</button>`;
   }
-  return `<div class="sheet-wrap" data-action="close-bg"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="det-title" style="border-top:6px solid ${d.color}">
-    <div class="sheet-grip"></div>
-    <div class="sheet-head"><div><div style="display:flex;gap:8px;align-items:center;margin-bottom:6px">${pillEstado(est)}${lvlTag(q.nivel_minimo)}</div><h3 id="det-title">${esc(d.nombre)} en ${esc(q.zona)}</h3></div>
+  const nl = miembro ? noLeidos(me, q.id_quedada) : 0;
+  const pestanas = miembro ? `<div class="dtabs" role="group" aria-label="Secciones de la quedada">
+      <button data-action="det-tab" data-t="info" aria-pressed="${!verChat}">Info</button>
+      <button data-action="det-tab" data-t="chat" aria-pressed="${verChat}">${chatIcon} Chat del grupo${nl && !verChat ? ` <span class="nbadge">${nl}</span>` : ''}</button></div>` : '';
+  const cabecera = `<div class="sheet-grip"></div>
+    <div class="sheet-head"><div><div style="display:flex;gap:8px;align-items:center;margin-bottom:6px">${pillEstado(est)}${lvlTag(q.nivel_minimo)}</div><h3 id="det-title">${esc(d.nombre)} en ${esc(q.zona)}</h3><div class="count" style="margin-top:4px">${fLarga(q.fecha)} · ${q.hora}</div></div>
       <button class="x-btn" data-action="close" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    ${pestanas}`;
+  if (verChat) return `<div class="sheet-wrap" data-action="close-bg"><div class="sheet conchat" role="dialog" aria-modal="true" aria-labelledby="det-title" style="border-top:6px solid ${d.color}">${cabecera}${chatPanel(q)}</div></div>`;
+  return `<div class="sheet-wrap" data-action="close-bg"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="det-title" style="border-top:6px solid ${d.color}">
+    ${cabecera}
     <div class="sheet-body">
       <p style="margin:0">${esc(q.descripcion)}</p>
+      ${criteriosCompletos(q) ? `<div class="crit">
+        <h4>Qué te vas a encontrar</h4>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">${lvlTag(q.nivel_minimo)}${intTag(q.intensidad)}</div>
+        <p style="font-size:12.5px;color:var(--muted);margin-top:-4px">Intensidad ${q.intensidad.toLowerCase()}: ${INT_INFO[q.intensidad] || ''}.</p>
+        <p><b>Requisitos para apuntarse:</b> ${esc(q.requisitos)}</p>
+        <ul class="fases">
+          <li><b>Calentamiento</b><span>${esc(q.calentamiento)}</span></li>
+          <li><b>Parte principal</b><span>${esc(q.parte_principal)}</span></li>
+          <li><b>Vuelta a la calma</b><span>${esc(q.vuelta_calma)}</span></li>
+        </ul></div>` : ''}
       <div class="facts">
         <div class="fact" style="grid-column:1/-1"><span>Fecha</span><b>${fLarga(q.fecha)}</b></div>
         <div class="fact"><span>Hora</span><b>${q.hora}</b></div>
@@ -834,9 +915,8 @@ function renderDetalle(){
       ${q.estado === 'abierta' ? (llegaMinimo(q)
         ? `<div class="minnote ok"><b>Mínimo alcanzado.</b> Sois ${personas(q)} personas contando a quien organiza (mínimo ${minDe(q)}).</div>`
         : `<div class="minnote warn"><b>${minDe(q) - personas(q) === 1 ? 'Falta 1 participante' : `Faltan ${minDe(q) - personas(q)} participantes`}.</b> Hacen falta al menos ${minDe(q)} personas contando a quien organiza. Si no se llega, la quedada no se realiza y nadie gana XP.</div>`) : ''}
-      ${esMiembro(q,me) ? `<button class="btn btn-ghost" data-action="abrir-chat" data-id="${q.id_quedada}">${chatIcon}Abrir chat del grupo${noLeidos(me,q.id_quedada) ? ` <span class="nbadge">${noLeidos(me,q.id_quedada)}</span>` : ''}</button>` : ''}
       <div><div class="lbl" style="font-size:13px;font-weight:700;margin-bottom:8px">Organiza</div>
-        <div class="person">${avatar(org,42)}<div><b>${esc(org.nombre)}${soyOrg?' (tú)':''}</b><span>${xpTotal(org.id_usuario)} XP · ${esc(org.ciudad)}</span></div></div></div>
+        <div class="person">${avatar(org,42)}<div><b>${esc(org.nombre)}${soyOrg?' (tú)':''}</b><span>${xpTotal(org.id_usuario)} XP · ${esc(org.ciudad)} · <span style="color:#b07d00;font-weight:700">${mediaTxt(mediaOrganizador(org.id_usuario))}</span></span></div></div></div>
       <div><div class="lbl" style="font-size:13px;font-weight:700;margin-bottom:8px">Material</div>
         ${(q.material||[]).length ? `<div class="matlist">${resumenMaterial(q).map(rm => rm.m.modo === 'org'
           ? `<div class="matrow-v"><div><b>${esc(rm.m.nombre)}</b><span>Lo pone quien organiza</span></div><span class="pill pill-abierta">Cubierto</span></div>`
@@ -860,11 +940,21 @@ function renderCrear(){
         <div class="field"><label for="c-dep">Deporte</label><select class="input" id="c-dep" name="id_deporte">${deportesOrd().map(d => `<option value="${d.id_deporte}" ${d.id_deporte===def?'selected':''}>${esc(d.nombre)}</option>`).join('')}<option value="nuevo">+ Otro deporte…</option></select></div>
         <div class="field"><label for="c-niv">Nivel mínimo</label><select class="input" id="c-niv" name="nivel_minimo">${NIVELES.map(n => `<option>${n}</option>`).join('')}</select></div>
       </div>
+      <div class="nivinfo" id="c-nivinfo"><b>Principiante:</b> ${NIVEL_INFO['Principiante']}</div>
       <div class="field" id="c-nuevo-wrap" hidden><label for="c-nuevo">Nombre del deporte nuevo</label><input class="input" id="c-nuevo" name="nuevo_deporte" maxlength="30" placeholder="Ej. Crossminton"><span class="hint">Se añadirá a la lista de deportes de XPorte.</span><p class="err" id="err-nuevo_deporte"></p></div>
       <div class="field"><span class="lbl">Material</span><span class="hint">Indica qué pones tú y qué tiene que traer cada participante. Si lo trae cada uno, di cuántas unidades puedes prestar.</span>
         <div id="mat-rows" class="matedit">${matRowsHtml(materialDe(dep(def)?.nombre))}</div>
         <button type="button" class="link" data-action="mat-add" style="align-self:flex-start">+ Añadir material</button><p class="err" id="err-material"></p></div>
-      <div class="field"><label for="c-desc">Descripción</label><textarea class="input" id="c-desc" name="descripcion" maxlength="160" placeholder="Qué vais a hacer, ritmo, material necesario…"></textarea><p class="err" id="err-descripcion"></p></div>
+      <div class="field"><label for="c-desc">Resumen</label><textarea class="input" id="c-desc" name="descripcion" maxlength="160" rows="2" placeholder="Ej. Rodaje suave por el Paseo Marítimo hasta la Torre."></textarea><span class="hint">Una frase que se verá en la tarjeta de la quedada.</span><p class="err" id="err-descripcion"></p></div>
+      <fieldset class="crit" style="border:0;margin:0">
+        <h4>Criterios de la quedada (obligatorios)</h4>
+        <span class="hint" style="margin-top:-6px">Así quien se apunte sabe a qué se enfrenta.</span>
+        <div class="field"><label for="c-int">Intensidad</label><select class="input" id="c-int" name="intensidad"><option value="">Elige la intensidad…</option>${INTENSIDADES.map(i => `<option value="${i}">${i} (${INT_INFO[i]})</option>`).join('')}</select><p class="err" id="err-intensidad"></p></div>
+        <div class="field"><label for="c-req">Requisitos para apuntarse</label><textarea class="input" id="c-req" name="requisitos" maxlength="200" rows="2" placeholder="Ej. Correr 30 min seguidos sin parar."></textarea><span class="hint">Qué tiene que saber hacer o aguantar quien se apunte.</span><p class="err" id="err-requisitos"></p></div>
+        <div class="field"><label for="c-cal">Calentamiento</label><textarea class="input" id="c-cal" name="calentamiento" maxlength="200" rows="2" placeholder="Ej. 10 min de trote suave y movilidad articular."></textarea><p class="err" id="err-calentamiento"></p></div>
+        <div class="field"><label for="c-pp">Parte principal</label><textarea class="input" id="c-pp" name="parte_principal" maxlength="300" rows="3" placeholder="Ej. 6 × 800 m a ritmo de 5 km con 2 min de recuperación."></textarea><span class="hint">Qué se va a hacer, cuánto tiempo o distancia y a qué ritmo.</span><p class="err" id="err-parte_principal"></p></div>
+        <div class="field"><label for="c-vc">Vuelta a la calma</label><textarea class="input" id="c-vc" name="vuelta_calma" maxlength="200" rows="2" placeholder="Ej. 10 min de trote muy suave y estiramientos."></textarea><p class="err" id="err-vuelta_calma"></p></div>
+      </fieldset>
       <div class="field"><label for="c-zona">Zona</label><select class="input" id="c-zona" name="zona">${ZONAS.map(z => `<option>${z}</option>`).join('')}</select></div>
       <div class="row2">
         <div class="field"><label for="c-fecha">Fecha</label><input class="input" type="date" id="c-fecha" name="fecha" min="${ymd(HOY)}" value="${diaRel(3)}"><p class="err" id="err-fecha"></p></div>
@@ -876,6 +966,25 @@ function renderCrear(){
       </div>
       <div class="field"><label for="c-min">Mínimo de personas para que se haga</label><input class="input" type="number" id="c-min" name="min_participantes" min="2" max="31" value="${MIN_DEFECTO}"><span class="hint">Contándote a ti. Si no se llega, la quedada no se realiza y nadie gana XP.</span><p class="err" id="err-min_participantes"></p></div>
       <button class="btn btn-primary" type="submit">Publicar quedada</button>
+    </form></div></div>`;
+}
+
+// Valoración OBLIGATORIA: no se puede cerrar hasta elegir de 1 a 5 estrellas
+function renderValorar(q, num, total){
+  const d = dep(q.id_deporte), org = usuario(q.id_usuario);
+  const etiquetas = ['Muy mal organizada','Mal organizada','Normal','Bien organizada','¡Muy bien organizada!'];
+  return `<div class="sheet-wrap"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="val-title" style="border-top:6px solid ${d.color}">
+    <div class="sheet-grip"></div>
+    <div class="sheet-head"><div><div class="count" style="margin-bottom:4px">Valoración obligatoria${total > 1 ? ` · ${num} de ${total}` : ''}</div><h3 id="val-title">¿Qué tal estuvo organizada?</h3></div></div>
+    <form class="sheet-body form" id="form-valorar" novalidate>
+      <div class="person">${chatAv(q,46)}<div><b>${esc(d.nombre)} en ${esc(q.zona)}</b><span>${fLarga(q.fecha)} · organizó ${esc(org ? org.nombre : '')}</span></div></div>
+      <p style="margin:0;font-size:14px">Valora de <b>1 a 5 estrellas</b> cómo organizó ${esc(primerNombre(q.id_usuario))} la quedada. Es obligatorio para seguir usando XPorte. Si le das 4 o 5 estrellas, ganará <b>+${XP_VALORACION} XP extra</b>.</p>
+      <div class="stars" role="radiogroup" aria-label="Estrellas">
+        ${[1,2,3,4,5].map(n => `<input type="radio" name="estrellas" id="est-${n}" value="${n}"><label for="est-${n}" title="${etiquetas[n-1]}" aria-label="${n} ${n === 1 ? 'estrella' : 'estrellas'}">★</label>`).join('')}
+      </div>
+      <p class="valnote" id="val-note">Toca una estrella</p>
+      <p class="err" id="err-estrellas" style="text-align:center"></p>
+      <button class="btn btn-primary" type="submit">Enviar valoración</button>
     </form></div></div>`;
 }
 
@@ -891,6 +1000,7 @@ const matRowsHtml = lista => lista.length ? lista.map(matRowHtml).join('') : '';
 const RUTAS = ['registro','inicio','quedadas','chats','perfil'];
 function rutaActual(){
   let r = (location.hash || '').replace('#','');
+  if (r === 'chats') r = 'quedadas'; // los chats están ahora dentro de cada quedada
   if (!RUTAS.includes(r)) r = db.sesion ? 'inicio' : 'registro';
   if (!db.sesion || !yo()) { db.sesion = null; r = 'registro'; }
   else if (r === 'registro') r = 'inicio';
@@ -910,19 +1020,13 @@ function render(){
   const r = rutaActual();
   const scr = document.getElementById('screen');
   const keep = r === ultimaRuta ? scr.scrollTop : 0;
-  const chatAbierto = r === 'chats' && ui.chat;
-  const conservarInput = chatAbierto ? (document.getElementById('chat-texto') || {}).value || '' : '';
-  const teniaFoco = document.activeElement && document.activeElement.id === 'chat-texto';
-  scr.innerHTML = {registro:renderRegistro, inicio:renderInicio, quedadas:renderQuedadas, chats:renderChats, perfil:renderPerfil}[r]();
-  scr.classList.toggle('noscroll', !!(r === 'chats' && ui.chat));
+  scr.innerHTML = {registro:renderRegistro, inicio:renderInicio, quedadas:renderQuedadas, perfil:renderPerfil}[r]();
   scr.scrollTop = keep;
-  const ms = document.getElementById('msgs');
-  if (ms) { ms.scrollTop = ms.scrollHeight; const ci = document.getElementById('chat-texto'); ci.value = conservarInput; if (teniaFoco) ci.focus(); }
   ultimaRuta = r;
-  document.getElementById('tabbar').style.display = (r === 'registro' || (r === 'chats' && ui.chat)) ? 'none' : 'flex';
+  document.getElementById('tabbar').style.display = r === 'registro' ? 'none' : 'flex';
   if (db.sesion) { const tot = chatsDe(db.sesion).reduce((s,c) => s + noLeidos(db.sesion, c.q.id_quedada), 0);
     const b = document.getElementById('badge-chats'); b.hidden = !tot; b.textContent = tot; }
-  ['inicio','quedadas','chats','perfil'].forEach(t => {
+  ['inicio','quedadas','perfil'].forEach(t => {
     const b = document.getElementById('tab-'+t);
     if (t === r) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');
   });
@@ -932,9 +1036,24 @@ let overlayMode = null;
 function renderOverlay(){
   const ov = document.getElementById('overlay');
   if (!db.sesion) overlayMode = null;
+  // Lo que se esté escribiendo en el chat no se pierde al repintar
+  const ci = document.getElementById('chat-texto');
+  const texto = ci ? ci.value : '', foco = ci && document.activeElement === ci;
+  const pend = db.sesion && estadoConexion.cargado ? pendientesValorar(db.sesion) : [];
+  if (pend.length) {
+    // Hay quedadas sin valorar: la valoración es obligatoria y tapa todo lo demás
+    if (!document.getElementById('form-valorar') || ui.valorando !== pend[0].id_quedada) {
+      ui.valorando = pend[0].id_quedada;
+      ov.innerHTML = renderValorar(pend[0], 1, pend.length);
+    }
+    return;
+  }
+  ui.valorando = null;
   ov.innerHTML = overlayMode === 'detalle' ? renderDetalle() : overlayMode === 'crear' ? renderCrear() : '';
+  const ms = document.getElementById('msgs');
+  if (ms) { ms.scrollTop = ms.scrollHeight; const c2 = document.getElementById('chat-texto'); c2.value = texto; if (foco) c2.focus(); }
 }
-function openDetalle(id){ ui.detalle = id; ui.confirm = null; overlayMode = 'detalle'; renderOverlay(); }
+function openDetalle(id, tab){ ui.detalle = id; ui.confirm = null; ui.detTab = tab || 'info'; overlayMode = 'detalle'; renderOverlay(); }
 function closeOverlay(){ overlayMode = null; ui.confirm = null; renderOverlay(); }
 function refresh(){ save(); const sc = document.querySelector('.sheet'); const st = sc ? sc.scrollTop : 0; render(); const sc2 = document.querySelector('.sheet'); if (sc2) sc2.scrollTop = st; }
 
@@ -995,9 +1114,14 @@ async function unirse(q, mat){
 }
 
 const acciones = {
-  go: el => { if (el.dataset.tab) ui.tab = el.dataset.tab; if (el.dataset.route === 'chats') ui.chat = null; closeOverlay(); go(el.dataset.route); },
-  'abrir-chat': el => { ui.chat = Number(el.dataset.id); closeOverlay(); go('chats'); },
-  'chat-back': () => { ui.chat = null; render(); },
+  go: el => { if (el.dataset.tab) ui.tab = el.dataset.tab; closeOverlay(); go(el.dataset.route); },
+  'abrir-chat': el => openDetalle(Number(el.dataset.id), 'chat'),
+  'det-tab': el => { ui.detTab = el.dataset.t; ui.confirm = null; refresh(); if (ui.detTab === 'chat') document.getElementById('chat-texto')?.focus(); },
+  'toggle-hist': () => { ui.histAbierto = !ui.histAbierto; render(); },
+  // Apuntarse directamente desde la tarjeta (si hay material que traer, se pregunta en el detalle)
+  'apuntar-rapido': el => { const q = quedada(Number(el.dataset.id)); if (!q) return;
+    if (matPorTraer(q).length) { openDetalle(q.id_quedada); ui.confirm = 'material'; refresh(); return; }
+    guardar(() => unirse(q, {}), {ok: `Te has apuntado a ${dep(q.id_deporte).nombre}. Ya estás en el chat del grupo.`}); },
   reintentar: () => arrancar(),
   recargar: async () => { try { await recargar(); refresh(); toast('Datos actualizados desde la base de datos'); } catch(e) { toast(e.message, 'err'); } },
   norealizada: () => { const id = ui.detalle; ui.confirm = null;
@@ -1084,6 +1208,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && overlayMode) closeOverlay();
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('qcard')) { e.preventDefault(); e.target.click(); }
   if (e.key === 'Enter' && e.target.dataset && e.target.dataset.add) { e.preventDefault(); acciones['add-dep'](e.target.nextElementSibling); }
 });
 
@@ -1094,6 +1219,9 @@ document.addEventListener('change', e => {
     document.getElementById('mat-rows').innerHTML = t.value === 'nuevo' ? '' : matRowsHtml(materialDe(dep(t.value)?.nombre)); }
   if (t.name === 'mat_modo') { const pr = t.closest('.matrow').querySelector('[name=mat_presta]'); pr.disabled = t.value === 'org'; if (pr.disabled) pr.value = 0; }
   if (t.id === 'f-niv') { ui.fNiv = t.value; render(); }
+  if (t.name === 'estrellas') { const et = ['Muy mal organizada','Mal organizada','Normal','Bien organizada','¡Muy bien organizada!'];
+    document.getElementById('val-note').textContent = `${t.value} ${t.value === '1' ? 'estrella' : 'estrellas'} · ${et[t.value-1]}`; document.getElementById('err-estrellas').textContent = ''; }
+  if (t.id === 'c-niv') document.getElementById('c-nivinfo').innerHTML = `<b>${esc(t.value)}:</b> ${NIVEL_INFO[t.value]}`;
   if (t.dataset.action === 'toggle-dep') {
     const id = Number(t.value), me = db.sesion, nombre = dep(id).nombre;
     if (!t.checked && deportesDe(me).length === 1) { t.checked = true; toast('Necesitas al menos un deporte'); return; }
@@ -1173,12 +1301,21 @@ document.addEventListener('submit', async e => {
   if (f.id === 'form-chat'){
     const inp = document.getElementById('chat-texto');
     const texto = (fd.get('texto') || '').trim(); if (!texto || ocupado) return;
-    const qid = ui.chat, me = db.sesion;
+    const qid = ui.detalle, me = db.sesion;
     inp.value = '';
     const ok = await guardar(() => insertar('mensajeria', {id_usuario: me, id_quedada: qid, texto}),
                              {despues: () => { marcarLeido(me, qid); save(); }});
     if (!ok) { const i2 = document.getElementById('chat-texto'); if (i2) i2.value = texto; }
     document.getElementById('chat-texto')?.focus();
+    return;
+  }
+  if (f.id === 'form-valorar'){
+    if (ocupado) return;
+    const est = Number(fd.get('estrellas'));
+    if (!(Number.isInteger(est) && est >= 1 && est <= 5)) { mostrarErrores(f, {estrellas: 'Elige de 1 a 5 estrellas: la valoración es obligatoria.'}); return; }
+    const q = quedada(ui.valorando), org = q ? q.id_usuario : null;
+    await guardar(() => insertar('valoracion', {id_usuario: db.sesion, id_quedada: ui.valorando, estrellas: est}),
+      {tipo: est >= 4 ? 'xp' : undefined, ok: est >= 4 ? `¡Gracias! ${primerNombre(org)} gana +${XP_VALORACION} XP extra por organizar bien` : 'Gracias por tu valoración'});
     return;
   }
   if (f.id === 'form-mat'){
@@ -1193,11 +1330,19 @@ document.addEventListener('submit', async e => {
   if (f.id === 'form-crear'){
     if (ocupado) return;
     const esNuevo = fd.get('id_deporte') === 'nuevo';
+    const txt = k => (fd.get(k) || '').trim().replace(/\s+/g, ' ');
     const v = { id_deporte:Number(fd.get('id_deporte')), nivel_minimo:fd.get('nivel_minimo'), descripcion:(fd.get('descripcion')||'').trim(), zona:fd.get('zona'),
+                intensidad:fd.get('intensidad') || '', requisitos:txt('requisitos'), calentamiento:txt('calentamiento'), parte_principal:txt('parte_principal'), vuelta_calma:txt('vuelta_calma'),
                 fecha:fd.get('fecha'), hora:fd.get('hora'), duracion:Number(fd.get('duracion')), max_participantes:Number(fd.get('max_participantes')), min_participantes:Number(fd.get('min_participantes')) };
     const errs = {};
     if (esNuevo) { const nv = validarNombreDeporte(fd.get('nuevo_deporte')); if (nv.error) errs.nuevo_deporte = nv.error; }
     if (v.descripcion.length < 10) errs.descripcion = 'Cuenta un poco más (mínimo 10 caracteres).';
+    // Criterios obligatorios: sin ellos no se puede publicar la quedada
+    if (!INTENSIDADES.includes(v.intensidad)) errs.intensidad = 'Elige la intensidad de la sesión.';
+    if (v.requisitos.length < 10) errs.requisitos = 'Explica qué hace falta para apuntarse (mínimo 10 caracteres).';
+    if (v.calentamiento.length < 10) errs.calentamiento = 'Describe el calentamiento (mínimo 10 caracteres).';
+    if (v.parte_principal.length < 15) errs.parte_principal = 'Describe la parte principal con detalle (mínimo 15 caracteres).';
+    if (v.vuelta_calma.length < 10) errs.vuelta_calma = 'Describe la vuelta a la calma (mínimo 10 caracteres).';
     if (!v.fecha) errs.fecha = 'Elige una fecha.'; else if (v.fecha < ymd(HOY)) errs.fecha = 'La fecha no puede ser anterior a hoy.';
     if (!v.hora) errs.hora = 'Elige una hora.';
     if (!(v.duracion >= 15 && v.duracion <= 480)) errs.duracion = 'Entre 15 y 480 minutos.';
@@ -1221,7 +1366,8 @@ document.addEventListener('submit', async e => {
     const ok = await guardar(async () => {
       const [fila] = await insertar('quedada', {descripcion:v.descripcion, nivel_minimo:v.nivel_minimo, zona:v.zona,
         max_participantes:v.max_participantes, min_participantes:v.min_participantes, material_necesario:material, id_deporte:v.id_deporte,
-        fecha:v.fecha, hora:v.hora, duracion:v.duracion, estado:'abierta', id_usuario:db.sesion});
+        fecha:v.fecha, hora:v.hora, duracion:v.duracion, estado:'abierta', id_usuario:db.sesion,
+        intensidad:v.intensidad, requisitos:v.requisitos, calentamiento:v.calentamiento, parte_principal:v.parte_principal, vuelta_calma:v.vuelta_calma});
       nuevaId = fila.id_quedada;
       if (!deportesDe(db.sesion).includes(v.id_deporte)) await insertar('practica', {id_usuario: db.sesion, id_deporte: v.id_deporte});
       await sysMsgBD(nuevaId, `${primerNombre(db.sesion)} ha creado la quedada y el chat del grupo.`);
@@ -1230,7 +1376,7 @@ document.addEventListener('submit', async e => {
     if (ok && nuevaId) {
       ui.tab = 'organizo'; closeOverlay();
       if (rutaActual() !== 'quedadas') go('quedadas'); else render();
-      openDetalle(nuevaId); toast('Quedada guardada en la base de datos. Ya tienes su chat en Chats.');
+      openDetalle(nuevaId); toast('Quedada publicada. Su chat está en la pestaña "Chat del grupo".');
     }
   }
 });
@@ -1240,6 +1386,7 @@ let repintarPendiente = false;
 function sePuedeRepintar(){
   if (rutaActual() === 'registro') return false;
   if (overlayMode === 'crear' || ui.confirm) return false;
+  if (document.querySelector('#form-valorar input:checked')) return false;
   const a = document.activeElement;
   if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.id !== 'chat-texto') return false;
   return true;
