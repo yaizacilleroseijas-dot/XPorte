@@ -20,7 +20,7 @@ Cada pantalla permite terminar la tarea sin ir a otra:
 
 - Te apuntas desde la propia tarjeta de la quedada (botón *Apuntarme*), en Inicio o en Explorar.
 - El chat está dentro del detalle de la quedada: lees la información y hablas con el grupo en la misma ventana.
-- La barra inferior tiene 3 pestañas (Inicio, Quedadas, Perfil); los mensajes nuevos se avisan en la tarjeta de cada quedada.
+- La pestaña *Chats* reúne todos tus grupos; al tocar uno se abre la quedada en su pestaña de chat, y desde ahí pasas a *Info* sin cambiar de pantalla. Los mensajes nuevos también se avisan en la tarjeta de cada quedada.
 - El historial de XP se despliega desde la tarjeta de puntos del Inicio.
 
 ## Reglas principales
