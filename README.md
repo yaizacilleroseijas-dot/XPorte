@@ -32,9 +32,10 @@ Cada pantalla permite terminar la tarea sin ir a otra:
   - intensidad (baja, moderada o alta),
   - requisitos para apuntarse,
   - contenido de la sesión: calentamiento, parte principal y vuelta a la calma.
-- Al finalizar una quedada: **+50 XP** por participar y **+80 XP** por organizar.
-- **Valoración obligatoria**: cada participante tiene que valorar de **1 a 5 estrellas** cómo se organizó la quedada. Hasta que no lo hace, la app no le deja seguir.
-- **Puntos extra por buena organización**: cada valoración de 4 o 5 estrellas suma **+10 XP** a quien organizó (máximo +30 XP por quedada). Lo calcula la propia base de datos.
+- **Valoración obligatoria antes de finalizar**: cuando la quedada termina (fecha + hora + duración), cada participante tiene que valorar de **1 a 5 estrellas** cómo se organizó. La app se lo recuerda al entrar, en el Inicio, en la tarjeta y en el detalle, pero no le bloquea.
+- **Quien organiza solo puede finalizar cuando han valorado todos.** Mientras tanto ve quién falta por valorar.
+- Al finalizar se reparten los XP: **+50 XP** por participar y **+80 XP** por organizar.
+- **Puntos extra por buena organización**: al finalizar, cada valoración de 4 o 5 estrellas suma **+10 XP** a quien organizó (máximo +30 XP por quedada). Lo calcula la propia base de datos.
 
 ## Cómo probarla
 
@@ -81,5 +82,6 @@ En naranja, lo que se ha añadido con las correcciones.
 
 **Reglas que controla la base de datos:**
 
-- Solo se pueden valorar quedadas finalizadas y solo quien participó en ellas.
-- Al guardar una valoración de 4 o 5 estrellas, se suman +10 XP extra a quien organizó, hasta un máximo de +30 por quedada.
+- Solo se pueden valorar quedadas ya terminadas y todavía sin finalizar, y solo quien participó en ellas.
+- No se puede finalizar una quedada si algún participante no la ha valorado.
+- Al finalizar, se suman +10 XP extra a quien organizó por cada valoración de 4 o 5 estrellas, hasta un máximo de +30 por quedada.
