@@ -328,6 +328,7 @@ div.qcard:focus-visible{outline:3px solid var(--xp);outline-offset:2px}
 .tarea{display:grid;grid-template-columns:1fr 74px;gap:6px;align-items:center;margin-top:6px}
 .tarea .tlab{grid-column:1/-1;font-size:12.5px;font-weight:700;color:var(--navy)}
 .tarea .tmin{text-align:center}
+.tarea .tinfo{grid-column:1/-1;font-size:13.5px}
 .tmins{margin-left:auto;font-size:12px;font-weight:700;background:var(--surface);border-radius:999px;padding:2px 8px;white-space:nowrap;align-self:flex-start}
 .qtareas{font-size:12.5px;color:var(--navy);font-weight:600}
 .nivinfo{background:#eaf2fb;border-radius:12px;padding:10px 12px;font-size:13px;color:#16426d}
@@ -597,7 +598,7 @@ const xpExtraPrevisto = q => Math.min(XP_EXTRA_MAX, XP_VALORACION * valoraciones
 const estrellasTxt = n => `<span class="estrellas" aria-label="${n} de 5 estrellas">${'★'.repeat(n)}<span class="off">${'★'.repeat(5-n)}</span></span>`;
 const mediaTxt = m => m.n ? `★ ${m.media.toFixed(1).replace('.',',')} (${m.n})` : 'Sin valoraciones';
 const xpDeQuedada = (uid, qid) => db.puntuaciones.filter(p => p.id_usuario === uid && p.id_quedada === qid).reduce((s,p) => s + p.xp, 0);
-const criteriosCompletos = q => q.requisitos && q.calentamiento && q.parte_principal && q.vuelta_calma && q.intensidad;
+const criteriosCompletos = q => q.requisitos && q.parte_principal && q.intensidad;
 const intTag = i => i ? `<span class="int int-${i}">Intensidad ${i.toLowerCase()}</span>` : '';
 // ¿Se puede apuntar desde la tarjeta?
 const puedeApuntarse = (q, uid) => q.estado === 'abierta' && esFutura(q) && !terminada(q) && q.id_usuario !== uid && !estaApuntado(q, uid) && inscritos(q).length < q.max_participantes;
@@ -994,9 +995,9 @@ function renderDetalle(){
         <div style="display:flex;gap:6px;flex-wrap:wrap">${lvlTag(q.nivel_minimo)}${intTag(q.intensidad)}</div>
         <p style="font-size:12.5px;color:var(--muted);margin-top:-4px">Intensidad ${q.intensidad.toLowerCase()}: ${INT_INFO[q.intensidad] || ''}.</p>
         <p><b>Requisitos para apuntarse:</b> ${esc(q.requisitos)}</p>
-        <h4 style="margin-top:4px">Tareas de la sesión</h4>
-        <ul class="fases">${tareasDe(q).map(t => `<li><b>${t.fase}</b><span>${esc(t.txt)}</span>${t.min ? `<span class="tmins">${t.min} min</span>` : ''}</li>`).join('')}</ul>
-        ${tareasDe(q).every(t => t.min) ? `<p style="font-size:12.5px;color:var(--muted)">Total: ${tareasDe(q).reduce((s, t) => s + t.min, 0)} min de ${q.duracion}</p>` : ''}</div>` : ''}
+        ${!q.calentamiento && !q.vuelta_calma ? `<h4 style="margin-top:4px">Información quedada</h4><p style="white-space:pre-line">${esc(q.parte_principal)}</p>` : `<h4 style="margin-top:4px">Tareas de la sesión</h4>
+        <ul class="fases">${tareasDe(q).map(t => `<li><b>${t.fase}</b><span><span style="font-weight:700">${esc(t.txt)}</span>${t.info ? `<br><span style="font-size:13px;color:var(--muted)">${esc(t.info)}</span>` : ''}</span>${t.min ? `<span class="tmins">${t.min} min</span>` : ''}</li>`).join('')}</ul>
+        ${tareasDe(q).every(t => t.min) ? `<p style="font-size:12.5px;color:var(--muted)">Total: ${tareasDe(q).reduce((s, t) => s + t.min, 0)} min de ${q.duracion}</p>` : ''}`}</div>` : ''}
       <div class="facts">
         <div class="fact" style="grid-column:1/-1"><span>Fecha</span><b>${fLarga(q.fecha)}</b></div>
         <div class="fact"><span>Hora</span><b>${q.hora}</b></div>
@@ -1043,14 +1044,10 @@ function renderCrear(){
         <span class="hint" style="margin-top:-6px">Así quien se apunte sabe a qué se enfrenta.</span>
         <div class="field"><label for="c-int">Intensidad</label><select class="input" id="c-int" name="intensidad"><option value="">Elige la intensidad…</option>${INTENSIDADES.map(i => `<option value="${i}">${i} (${INT_INFO[i]})</option>`).join('')}</select><p class="err" id="err-intensidad"></p></div>
         <div class="field"><label for="c-req">Requisitos para apuntarse</label><textarea class="input" id="c-req" name="requisitos" maxlength="200" rows="2" placeholder="Ej. Correr 30 min seguidos sin parar."></textarea><span class="hint">Qué tiene que saber hacer o aguantar quien se apunte.</span><p class="err" id="err-requisitos"></p></div>
-        <div class="field"><label>Tareas de la sesión (con sus minutos)</label>
-          <span class="hint">Calentamiento, uno o varios ejercicios y vuelta a la calma. La suma no puede pasar de la duración.</span>
-          <div class="tarea"><span class="tlab">Calentamiento</span><input class="input" name="cal_txt" maxlength="80" placeholder="Ej. Trote suave y movilidad" aria-label="Calentamiento"><input class="input tmin" type="number" name="cal_min" min="1" max="240" placeholder="min" aria-label="Minutos de calentamiento"></div>
-          <div id="ej-rows">${tareaEjHtml(1)}</div>
-          <button type="button" class="link" data-action="ej-add" style="align-self:flex-start">+ Añadir ejercicio</button>
-          <div class="tarea"><span class="tlab">Vuelta a la calma</span><input class="input" name="vc_txt" maxlength="80" placeholder="Ej. Estiramientos" aria-label="Vuelta a la calma"><input class="input tmin" type="number" name="vc_min" min="1" max="240" placeholder="min" aria-label="Minutos de vuelta a la calma"></div>
-          <p class="hint" id="tot-min">Total: 0 de 60 min</p>
-          <p class="err" id="err-tareas"></p></div>
+        <div class="field"><label for="c-info">Información quedada</label>
+          <textarea class="input" id="c-info" name="info_quedada" maxlength="1000" rows="6" placeholder="Ej. Empezamos con 10 min de trote suave y movilidad. Después, 6 series de 800 m a ritmo de 5 km con 2 min de recuperación. Terminamos con 5 min de estiramientos."></textarea>
+          <span class="hint">Escribe la información principal de la quedada: qué se va a hacer, cuánto tiempo, a qué ritmo…</span>
+          <p class="err" id="err-info"></p></div>
       </fieldset>
       <div class="field"><label for="c-zona">Zona</label><select class="input" id="c-zona" name="zona">${ZONAS.map(z => `<option>${z}</option>`).join('')}</select></div>
       <div class="row2">
@@ -1067,8 +1064,12 @@ function renderCrear(){
 }
 
 // Tareas de la sesión: cada una se guarda como "nombre - N min" (los ejercicios, uno por línea)
-const tareaEjHtml = n => `<div class="tarea ej"><span class="tlab">Ejercicio ${n}</span><input class="input" name="ej_txt" maxlength="80" placeholder="Nombre, ej. Series 6 × 800 m" aria-label="Ejercicio ${n}"><input class="input tmin" type="number" name="ej_min" min="1" max="240" placeholder="min" aria-label="Minutos del ejercicio ${n}"></div>`;
-function parseTarea(t){ const m = /^(.*?)\s*-\s*(\d+)\s*min$/.exec((t || '').trim()); return m ? {txt: m[1], min: Number(m[2])} : {txt: (t || '').trim(), min: null}; }
+const tareaEjHtml = n => `<div class="tarea ej"><span class="tlab">Ejercicio ${n}</span><input class="input" name="ej_txt" maxlength="80" placeholder="Nombre, ej. Series 6 × 800 m" aria-label="Ejercicio ${n}"><input class="input tmin" type="number" name="ej_min" min="1" max="240" placeholder="min" aria-label="Minutos del ejercicio ${n}"><textarea class="input tinfo" name="ej_info" maxlength="200" rows="2" placeholder="Info principal: series, repeticiones, ritmo, descansos… Ej. 6 repeticiones a ritmo de 5 km con 2 min de trote entre cada una." aria-label="Información del ejercicio ${n}"></textarea></div>`;
+function parseTarea(t){
+  const [cab, ...resto] = (t || '').trim().split(' | '), info = resto.join(' | ');
+  const m = /^(.*?)\s*-\s*(\d+)\s*min$/.exec(cab);
+  return m ? {txt: m[1], min: Number(m[2]), info} : {txt: (t || '').trim(), min: null, info: ''};
+}
 function tareasDe(q){
   const ls = [];
   if (q.calentamiento) ls.push({fase: 'Calentamiento', ...parseTarea(q.calentamiento)});
@@ -1467,20 +1468,10 @@ document.addEventListener('submit', async e => {
     // Criterios obligatorios: sin ellos no se puede publicar la quedada
     if (!INTENSIDADES.includes(v.intensidad)) errs.intensidad = 'Elige la intensidad de la sesión.';
     if (v.requisitos.length < 10) errs.requisitos = 'Explica qué hace falta para apuntarse (mínimo 10 caracteres).';
-    // Tareas de la sesión con sus minutos
-    const t1 = k => (fd.get(k) || '').trim().replace(/\s+/g, ' ').replace(/ - /g, ' – ');
-    const ejTxt = fd.getAll('ej_txt').map(x => x.trim().replace(/\s+/g, ' ').replace(/ - /g, ' – ')), ejMin = fd.getAll('ej_min').map(Number);
-    const ejs = ejTxt.map((t, i) => ({t, m: ejMin[i]})).filter(e => e.t || e.m);
-    const calT = t1('cal_txt'), calM = Number(fd.get('cal_min')), vcT = t1('vc_txt'), vcM = Number(fd.get('vc_min'));
-    const okMin = m => Number.isInteger(m) && m >= 1 && m <= 240;
-    const totalMin = calM + vcM + ejs.reduce((s, e) => s + (e.m || 0), 0);
-    if (calT.length < 3 || !okMin(calM)) errs.tareas = 'Pon el calentamiento con sus minutos.';
-    else if (!ejs.length || ejs.some(e => e.t.length < 3 || !okMin(e.m))) errs.tareas = 'Pon al menos un ejercicio, cada uno con nombre y minutos.';
-    else if (vcT.length < 3 || !okMin(vcM)) errs.tareas = 'Pon la vuelta a la calma con sus minutos.';
-    else if (totalMin > v.duracion) errs.tareas = `Las tareas suman ${totalMin} min y la quedada dura ${v.duracion} min.`;
-    v.calentamiento = `${calT} - ${calM} min`;
-    v.parte_principal = ejs.map(e => `${e.t} - ${e.m} min`).join('\n');
-    v.vuelta_calma = `${vcT} - ${vcM} min`;
+    // Información de la quedada (obligatoria). Se guarda en la columna parte_principal
+    const info = (fd.get('info_quedada') || '').trim();
+    if (info.length < 20) errs.info = 'Escribe la información de la quedada (mínimo 20 caracteres).';
+    v.parte_principal = info; v.calentamiento = null; v.vuelta_calma = null;
     if (!v.fecha) errs.fecha = 'Elige una fecha.'; else if (v.fecha < ymd(HOY)) errs.fecha = 'La fecha no puede ser anterior a hoy.';
     if (!v.hora) errs.hora = 'Elige una hora.';
     if (!(v.duracion >= 15 && v.duracion <= 480)) errs.duracion = 'Entre 15 y 480 minutos.';
