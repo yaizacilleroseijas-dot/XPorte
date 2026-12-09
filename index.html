@@ -325,6 +325,11 @@ div.qcard:focus-visible{outline:3px solid var(--xp);outline-offset:2px}
 .fases{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
 .fases li{display:flex;gap:10px;font-size:14px}
 .fases li b{flex:0 0 96px;font-size:12.5px;color:var(--navy)}
+.tarea{display:grid;grid-template-columns:1fr 74px;gap:6px;align-items:center;margin-top:6px}
+.tarea .tlab{grid-column:1/-1;font-size:12.5px;font-weight:700;color:var(--navy)}
+.tarea .tmin{text-align:center}
+.tmins{margin-left:auto;font-size:12px;font-weight:700;background:var(--surface);border-radius:999px;padding:2px 8px;white-space:nowrap;align-self:flex-start}
+.qtareas{font-size:12.5px;color:var(--navy);font-weight:600}
 .nivinfo{background:#eaf2fb;border-radius:12px;padding:10px 12px;font-size:13px;color:#16426d}
 /* Valoraciones */
 .stars{display:flex;gap:6px;justify-content:center}
@@ -631,6 +636,7 @@ function cardQuedada(q){
     <span class="qbody">
       <span class="qtop"><span class="sport">${esc(d.nombre)}</span>${pillEstado(estadoVisible(q))}</span>
       <span class="qdesc">${esc(q.descripcion)}</span>
+      ${tareasResumen(q) ? `<span class="qtareas">${esc(tareasResumen(q))}</span>` : ''}
       <span class="qmeta">${q.hora} · ${durTxt(q.duracion)} · ${esc(q.zona)}</span>
       <span class="qfoot"><span style="display:flex;gap:6px;flex-wrap:wrap">${lvlTag(q.nivel_minimo)}${intTag(q.intensidad)}${q.estado==='abierta' && !llegaMinimo(q) ? '<span class="pill pill-cancelada">Falta gente</span>' : ''}${q.estado==='abierta' && faltaMaterial(q) ? '<span class="pill pill-completa">Falta material</span>' : ''}${pend ? '<span class="pill pill-completa">Valoración pendiente</span>' : ''}</span><span class="plazas">${rol ? `<span class="pill pill-rol">${rol}</span> ` : ''}${inscritos(q).length}/${q.max_participantes} plazas</span></span>
       ${rapido ? `<span class="qquick">${rapido}</span>` : ''}
@@ -988,11 +994,9 @@ function renderDetalle(){
         <div style="display:flex;gap:6px;flex-wrap:wrap">${lvlTag(q.nivel_minimo)}${intTag(q.intensidad)}</div>
         <p style="font-size:12.5px;color:var(--muted);margin-top:-4px">Intensidad ${q.intensidad.toLowerCase()}: ${INT_INFO[q.intensidad] || ''}.</p>
         <p><b>Requisitos para apuntarse:</b> ${esc(q.requisitos)}</p>
-        <ul class="fases">
-          <li><b>Calentamiento</b><span>${esc(q.calentamiento)}</span></li>
-          <li><b>Parte principal</b><span>${esc(q.parte_principal)}</span></li>
-          <li><b>Vuelta a la calma</b><span>${esc(q.vuelta_calma)}</span></li>
-        </ul></div>` : ''}
+        <h4 style="margin-top:4px">Tareas de la sesión</h4>
+        <ul class="fases">${tareasDe(q).map(t => `<li><b>${t.fase}</b><span>${esc(t.txt)}</span>${t.min ? `<span class="tmins">${t.min} min</span>` : ''}</li>`).join('')}</ul>
+        ${tareasDe(q).every(t => t.min) ? `<p style="font-size:12.5px;color:var(--muted)">Total: ${tareasDe(q).reduce((s, t) => s + t.min, 0)} min de ${q.duracion}</p>` : ''}</div>` : ''}
       <div class="facts">
         <div class="fact" style="grid-column:1/-1"><span>Fecha</span><b>${fLarga(q.fecha)}</b></div>
         <div class="fact"><span>Hora</span><b>${q.hora}</b></div>
@@ -1039,9 +1043,14 @@ function renderCrear(){
         <span class="hint" style="margin-top:-6px">Así quien se apunte sabe a qué se enfrenta.</span>
         <div class="field"><label for="c-int">Intensidad</label><select class="input" id="c-int" name="intensidad"><option value="">Elige la intensidad…</option>${INTENSIDADES.map(i => `<option value="${i}">${i} (${INT_INFO[i]})</option>`).join('')}</select><p class="err" id="err-intensidad"></p></div>
         <div class="field"><label for="c-req">Requisitos para apuntarse</label><textarea class="input" id="c-req" name="requisitos" maxlength="200" rows="2" placeholder="Ej. Correr 30 min seguidos sin parar."></textarea><span class="hint">Qué tiene que saber hacer o aguantar quien se apunte.</span><p class="err" id="err-requisitos"></p></div>
-        <div class="field"><label for="c-cal">Calentamiento</label><textarea class="input" id="c-cal" name="calentamiento" maxlength="200" rows="2" placeholder="Ej. 10 min de trote suave y movilidad articular."></textarea><p class="err" id="err-calentamiento"></p></div>
-        <div class="field"><label for="c-pp">Parte principal</label><textarea class="input" id="c-pp" name="parte_principal" maxlength="300" rows="3" placeholder="Ej. 6 × 800 m a ritmo de 5 km con 2 min de recuperación."></textarea><span class="hint">Qué se va a hacer, cuánto tiempo o distancia y a qué ritmo.</span><p class="err" id="err-parte_principal"></p></div>
-        <div class="field"><label for="c-vc">Vuelta a la calma</label><textarea class="input" id="c-vc" name="vuelta_calma" maxlength="200" rows="2" placeholder="Ej. 10 min de trote muy suave y estiramientos."></textarea><p class="err" id="err-vuelta_calma"></p></div>
+        <div class="field"><label>Tareas de la sesión (con sus minutos)</label>
+          <span class="hint">Calentamiento, uno o varios ejercicios y vuelta a la calma. La suma no puede pasar de la duración.</span>
+          <div class="tarea"><span class="tlab">Calentamiento</span><input class="input" name="cal_txt" maxlength="80" placeholder="Ej. Trote suave y movilidad" aria-label="Calentamiento"><input class="input tmin" type="number" name="cal_min" min="1" max="240" placeholder="min" aria-label="Minutos de calentamiento"></div>
+          <div id="ej-rows">${tareaEjHtml(1)}</div>
+          <button type="button" class="link" data-action="ej-add" style="align-self:flex-start">+ Añadir ejercicio</button>
+          <div class="tarea"><span class="tlab">Vuelta a la calma</span><input class="input" name="vc_txt" maxlength="80" placeholder="Ej. Estiramientos" aria-label="Vuelta a la calma"><input class="input tmin" type="number" name="vc_min" min="1" max="240" placeholder="min" aria-label="Minutos de vuelta a la calma"></div>
+          <p class="hint" id="tot-min">Total: 0 de 60 min</p>
+          <p class="err" id="err-tareas"></p></div>
       </fieldset>
       <div class="field"><label for="c-zona">Zona</label><select class="input" id="c-zona" name="zona">${ZONAS.map(z => `<option>${z}</option>`).join('')}</select></div>
       <div class="row2">
@@ -1055,6 +1064,23 @@ function renderCrear(){
       <div class="field"><label for="c-min">Mínimo de personas para que se haga</label><input class="input" type="number" id="c-min" name="min_participantes" min="2" max="31" value="${MIN_DEFECTO}"><span class="hint">Contándote a ti. Si no se llega, la quedada no se realiza y nadie gana XP.</span><p class="err" id="err-min_participantes"></p></div>
       <button class="btn btn-primary" type="submit">Publicar quedada</button>
     </form></div></div>`;
+}
+
+// Tareas de la sesión: cada una se guarda como "nombre - N min" (los ejercicios, uno por línea)
+const tareaEjHtml = n => `<div class="tarea ej"><span class="tlab">Ejercicio ${n}</span><input class="input" name="ej_txt" maxlength="80" placeholder="Nombre, ej. Series 6 × 800 m" aria-label="Ejercicio ${n}"><input class="input tmin" type="number" name="ej_min" min="1" max="240" placeholder="min" aria-label="Minutos del ejercicio ${n}"></div>`;
+function parseTarea(t){ const m = /^(.*?)\s*-\s*(\d+)\s*min$/.exec((t || '').trim()); return m ? {txt: m[1], min: Number(m[2])} : {txt: (t || '').trim(), min: null}; }
+function tareasDe(q){
+  const ls = [];
+  if (q.calentamiento) ls.push({fase: 'Calentamiento', ...parseTarea(q.calentamiento)});
+  (q.parte_principal || '').split('\n').filter(x => x.trim()).forEach((l, i, arr) => ls.push({fase: arr.length > 1 || parseTarea(l).min ? `Ejercicio ${i + 1}` : 'Parte principal', ...parseTarea(l)}));
+  if (q.vuelta_calma) ls.push({fase: 'Vuelta a la calma', ...parseTarea(q.vuelta_calma)});
+  return ls;
+}
+const tareasResumen = q => { const t = tareasDe(q); return t.length && t.every(x => x.min) ? t.map(x => `${x.fase === 'Calentamiento' || x.fase === 'Vuelta a la calma' ? x.fase : x.txt} ${x.min}'`).join(' · ') : ''; };
+function totalTareas(){
+  const f = document.getElementById('form-crear'); if (!f) return;
+  const tot = [...f.querySelectorAll('.tmin')].reduce((s, i) => s + (Number(i.value) || 0), 0), dur = Number(f.duracion.value) || 0;
+  const p = document.getElementById('tot-min'); p.textContent = `Total: ${tot} de ${dur} min`; p.style.color = tot > dur ? 'var(--danger)' : '';
 }
 
 // Valoración OBLIGATORIA: no se puede cerrar hasta elegir de 1 a 5 estrellas
@@ -1229,6 +1255,7 @@ const acciones = {
   },
   tab: el => { ui.tab = el.dataset.tab; render(); },
   'ver-deps': () => { ui.verDeps = !ui.verDeps; render(); },
+  'ej-add': () => { const c = document.getElementById('ej-rows'); c.insertAdjacentHTML('beforeend', tareaEjHtml(c.children.length + 1)); c.lastElementChild.querySelector('input').focus(); },
   'mat-add': () => { const c = document.getElementById('mat-rows'); c.insertAdjacentHTML('beforeend', matRowHtml({nombre:'', modo:'cada', presta:0})); c.lastElementChild.querySelector('input').focus(); },
   'mat-del': el => el.closest('.matrow').remove(),
   'add-dep': async el => {
@@ -1308,6 +1335,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target.dataset && e.target.dataset.add) { e.preventDefault(); acciones['add-dep'](e.target.nextElementSibling); }
 });
 
+document.addEventListener('input', e => { if (e.target.classList && e.target.classList.contains('tmin') || e.target.id === 'c-dur') totalTareas(); });
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'f-dep') { ui.fDep = t.value; render(); }
@@ -1315,6 +1343,7 @@ document.addEventListener('change', e => {
     document.getElementById('mat-rows').innerHTML = t.value === 'nuevo' ? '' : matRowsHtml(materialDe(dep(t.value)?.nombre)); }
   if (t.name === 'mat_modo') { const pr = t.closest('.matrow').querySelector('[name=mat_presta]'); pr.disabled = t.value === 'org'; if (pr.disabled) pr.value = 0; }
   if (t.id === 'f-niv') { ui.fNiv = t.value; render(); }
+  if (t.classList && t.classList.contains('tmin') || t.id === 'c-dur') totalTareas();
   if (t.name === 'estrellas') { const et = ['Muy mal organizada','Mal organizada','Normal','Bien organizada','¡Muy bien organizada!'];
     document.getElementById('val-note').textContent = `${t.value} ${t.value === '1' ? 'estrella' : 'estrellas'} · ${et[t.value-1]}`; document.getElementById('err-estrellas').textContent = ''; }
   if (t.id === 'c-niv') document.getElementById('c-nivinfo').innerHTML = `<b>${esc(t.value)}:</b> ${NIVEL_INFO[t.value]}`;
@@ -1438,9 +1467,20 @@ document.addEventListener('submit', async e => {
     // Criterios obligatorios: sin ellos no se puede publicar la quedada
     if (!INTENSIDADES.includes(v.intensidad)) errs.intensidad = 'Elige la intensidad de la sesión.';
     if (v.requisitos.length < 10) errs.requisitos = 'Explica qué hace falta para apuntarse (mínimo 10 caracteres).';
-    if (v.calentamiento.length < 10) errs.calentamiento = 'Describe el calentamiento (mínimo 10 caracteres).';
-    if (v.parte_principal.length < 15) errs.parte_principal = 'Describe la parte principal con detalle (mínimo 15 caracteres).';
-    if (v.vuelta_calma.length < 10) errs.vuelta_calma = 'Describe la vuelta a la calma (mínimo 10 caracteres).';
+    // Tareas de la sesión con sus minutos
+    const t1 = k => (fd.get(k) || '').trim().replace(/\s+/g, ' ').replace(/ - /g, ' – ');
+    const ejTxt = fd.getAll('ej_txt').map(x => x.trim().replace(/\s+/g, ' ').replace(/ - /g, ' – ')), ejMin = fd.getAll('ej_min').map(Number);
+    const ejs = ejTxt.map((t, i) => ({t, m: ejMin[i]})).filter(e => e.t || e.m);
+    const calT = t1('cal_txt'), calM = Number(fd.get('cal_min')), vcT = t1('vc_txt'), vcM = Number(fd.get('vc_min'));
+    const okMin = m => Number.isInteger(m) && m >= 1 && m <= 240;
+    const totalMin = calM + vcM + ejs.reduce((s, e) => s + (e.m || 0), 0);
+    if (calT.length < 3 || !okMin(calM)) errs.tareas = 'Pon el calentamiento con sus minutos.';
+    else if (!ejs.length || ejs.some(e => e.t.length < 3 || !okMin(e.m))) errs.tareas = 'Pon al menos un ejercicio, cada uno con nombre y minutos.';
+    else if (vcT.length < 3 || !okMin(vcM)) errs.tareas = 'Pon la vuelta a la calma con sus minutos.';
+    else if (totalMin > v.duracion) errs.tareas = `Las tareas suman ${totalMin} min y la quedada dura ${v.duracion} min.`;
+    v.calentamiento = `${calT} - ${calM} min`;
+    v.parte_principal = ejs.map(e => `${e.t} - ${e.m} min`).join('\n');
+    v.vuelta_calma = `${vcT} - ${vcM} min`;
     if (!v.fecha) errs.fecha = 'Elige una fecha.'; else if (v.fecha < ymd(HOY)) errs.fecha = 'La fecha no puede ser anterior a hoy.';
     if (!v.hora) errs.hora = 'Elige una hora.';
     if (!(v.duracion >= 15 && v.duracion <= 480)) errs.duracion = 'Entre 15 y 480 minutos.';
